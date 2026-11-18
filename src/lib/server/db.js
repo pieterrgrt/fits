@@ -359,6 +359,15 @@ const MIGRATIES = [
 		lat REAL, lon REAL,                          -- start
 		gemaakt TEXT NOT NULL DEFAULT (datetime('now'))
 	);
+	`,
+	// 7: schema voor één datum aanpassen (andere training vandaag, omwisselen, doorschuiven). Alleen toevoegend.
+	`
+	CREATE TABLE planwissels (
+		gebruiker_id INTEGER NOT NULL REFERENCES gebruikers(id) ON DELETE CASCADE,
+		datum TEXT NOT NULL,                         -- YYYY-MM-DD
+		dag_id INTEGER NOT NULL REFERENCES dagen(id) ON DELETE CASCADE,  -- deze dag van je schema op die datum
+		PRIMARY KEY (gebruiker_id, datum)
+	);
 	`
 ];
 

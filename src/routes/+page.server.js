@@ -4,6 +4,7 @@ import * as data from '#lib/server/data.js';
 import * as eten from '#lib/server/eten.js';
 import { doelenVan } from '#lib/server/etendoelen.js';
 import { vandaag, weekdag, plusDagen } from '#lib/datum.js';
+import { MANIEREN } from '#lib/weekplan.js';
 import { oefening } from '#lib/oefeningen.js';
 import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { groepenVan, SPIERGROEPEN } from '#lib/volume.js';
@@ -11,7 +12,7 @@ import { groepenVan, SPIERGROEPEN } from '#lib/volume.js';
 export const load = ({ locals }) => {
 	const g = locals.gebruiker;
 	const d = vandaag();
-	const dagVanVandaag = data.dag(g.id, weekdag(d));
+	const dagVanVandaag = data.dagOp(g.id, d);
 	const week = data.week(g.id, d);
 	const alleDagen = data.dagen(g.id);
 	const open = data.openTraining(g.id);
@@ -33,8 +34,9 @@ export const load = ({ locals }) => {
 		titel: 'Vandaag',
 		datum: d,
 		dag: dagVanVandaag && { ...dagVanVandaag, items },
-		gisteren: data.dag(g.id, weekdag(plusDagen(d, -1))),
-		morgen: data.dag(g.id, weekdag(plusDagen(d, 1))),
+		gisteren: data.dagOp(g.id, plusDagen(d, -1)),
+		morgen: data.dagOp(g.id, plusDagen(d, 1)),
+		weekplan: data.weekplan(g.id, d),
 		week,
 		weekschema: alleDagen.map(({ id, weekdag, titel, soort, code }) => ({ id, weekdag, titel, soort, code })),
 		open,
@@ -63,6 +65,24 @@ export const actions = {
 		const id = data.startTraining(locals.gebruiker.id, Number(f.get('dag')));
 		if (!id) return fail(400, { fout: 'Die dag bestaat niet.' });
 		redirect(303, `/training/${id}`);
+	},
+	anders: async ({ request, locals }) => {
+		// Andere training vandaag, en wat er met de rest van de week gebeurt: alleen vandaag, omwisselen of doorschuiven.
+		const g = locals.gebruiker;
+		const f = await request.formData();
+		if (data.openTraining(g.id)) return fail(400, { andersFout: 'Rond eerst je training van nu af.' });
+		const d = vandaag();
+		const keuze = data.dag(g.id, Number(f.get('dag')), { opId: true });
+		if (!keuze) return fail(400, { andersFout: 'Die dag bestaat niet.' });
+		const manier = MANIEREN[String(f.get('manier'))] ?? MANIEREN.alleen;
+		const plan = data.weekplan(g.id, d).map((x) => x.dag?.id ?? null);
+		data.zetWeekplan(g.id, d, manier(plan, weekdag(d) - 1, keuze.id));
+		if (f.get('starten') === '1' && keuze.soort === 'gym') redirect(303, `/training/${data.startTraining(g.id, keuze.id)}`);
+		return { anders: true };
+	},
+	herstelWeek: async ({ locals }) => {
+		data.herstelWeekplan(locals.gebruiker.id, vandaag());
+		return { hersteld: true };
 	},
 	dagregel: async ({ request, locals }) => {
 		const f = await request.formData();

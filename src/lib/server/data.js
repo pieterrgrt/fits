@@ -1,7 +1,7 @@
 import { een, alle, doe, transactie } from './db.js';
 import { oefening } from '#lib/oefeningen.js';
 import { advies, doelVandaag } from '#lib/progressie.js';
-import { vandaag as nu, maandag, plusDagen } from '#lib/datum.js';
+import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
 
 const leesItem = (x) => ({ ...x, opties: x.opties ? JSON.parse(x.opties) : [], wissel: !!x.wissel, per_stuk: !!x.per_stuk });
 const leesDag = (d) => ({ ...d, warmup: d.warmup ? JSON.parse(d.warmup) : null });
@@ -19,6 +19,50 @@ export function dag(gebruikerId, weekdagOfId, { opId = false } = {}) {
 	const d = een(`SELECT * FROM dagen WHERE gebruiker_id = ? AND ${opId ? 'id' : 'weekdag'} = ?`, gebruikerId, weekdagOfId);
 	if (!d) return null;
 	return { ...leesDag(d), items: alle('SELECT * FROM items WHERE dag_id = ? ORDER BY positie', d.id).map(leesItem) };
+}
+
+/* ---------- Weekplan: welke dag van je schema op welke datum ---------- */
+
+/** De dag die je op deze datum doet: aangepast (planwissels) of volgens je schema. */
+export function dagOp(gebruikerId, datum = nu()) {
+	const w = een('SELECT dag_id FROM planwissels WHERE gebruiker_id = ? AND datum = ?', gebruikerId, datum);
+	return (w && dag(gebruikerId, w.dag_id, { opId: true })) ?? dag(gebruikerId, weekdag(datum));
+}
+
+/** Ma–zo van de week van datum: [{ datum, dag: { id, weekdag, code, titel, soort } | null, gewisseld }] */
+export function weekplan(gebruikerId, datum = nu()) {
+	const ma = maandag(datum);
+	const lijst = alle('SELECT id, weekdag, code, titel, soort, focus FROM dagen WHERE gebruiker_id = ?', gebruikerId);
+	const wissels = alle('SELECT datum, dag_id FROM planwissels WHERE gebruiker_id = ? AND datum BETWEEN ? AND ?', gebruikerId, ma, plusDagen(ma, 6));
+	return Array.from({ length: 7 }, (_, i) => {
+		const d = plusDagen(ma, i);
+		const basis = lijst.find((x) => x.weekdag === i + 1) ?? null;
+		const w = wissels.find((x) => x.datum === d);
+		const ander = w && lijst.find((x) => x.id === w.dag_id);
+		return { datum: d, dag: ander ?? basis, gewisseld: !!ander && ander.id !== basis?.id };
+	});
+}
+
+/** Nieuw plan (7 dag-ids, ma–zo) vastleggen vanaf datum; dagen ervoor blijven zoals ze waren. */
+export function zetWeekplan(gebruikerId, datum, plan) {
+	const ma = maandag(datum);
+	const basis = new Map(alle('SELECT id, weekdag FROM dagen WHERE gebruiker_id = ?', gebruikerId).map((x) => [x.weekdag, x.id]));
+	transactie(() => {
+		for (let i = weekdag(datum) - 1; i < 7; i++) {
+			const d = plusDagen(ma, i);
+			if (plan[i] == null || plan[i] === basis.get(i + 1)) doe('DELETE FROM planwissels WHERE gebruiker_id = ? AND datum = ?', gebruikerId, d);
+			else
+				doe(
+					'INSERT INTO planwissels (gebruiker_id, datum, dag_id) VALUES (?, ?, ?) ON CONFLICT (gebruiker_id, datum) DO UPDATE SET dag_id = excluded.dag_id',
+					gebruikerId, d, plan[i]
+				);
+		}
+	});
+}
+
+/** Vanaf datum tot zondag weer je gewone schema. */
+export function herstelWeekplan(gebruikerId, datum = nu()) {
+	doe('DELETE FROM planwissels WHERE gebruiker_id = ? AND datum BETWEEN ? AND ?', gebruikerId, datum, plusDagen(maandag(datum), 6));
 }
 
 export function item(gebruikerId, itemId) {

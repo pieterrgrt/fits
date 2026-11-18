@@ -5,6 +5,7 @@
 	import Ring from '#lib/Ring.svelte';
 	import { DAGEN, DAGEN_KORT, mooi, weeknummer, weekdag, hoeLang, plusDagen } from '#lib/datum.js';
 	import { gewichtTekst, getal } from '#lib/gewicht.js';
+	import { MANIEREN } from '#lib/weekplan.js';
 
 	let { data, form } = $props();
 
@@ -17,6 +18,34 @@
 	const isBeen = (d) => d?.code?.startsWith('legs');
 	const geenCardio = $derived(isBeen(data.gisteren) || isBeen(data.morgen));
 	let opgeslagen = $state(false);
+
+	// Andere training vandaag: welke, en wat er met de rest van de week gebeurt.
+	const vanaf = $derived(wd - 1);
+	const gymKeuzes = $derived(data.weekschema.filter((d) => d.soort === 'gym' && d.id !== data.dag?.id));
+	let keuze = $state(null);
+	let manier = $state('wissel');
+	let andersOpen = $state(false);
+	$effect(() => {
+		if (form?.andersFout) andersOpen = true;
+	});
+	const gekozen = $derived(gymKeuzes.find((d) => d.id === keuze) ?? gymKeuzes[0]);
+	const planNu = $derived(data.weekplan.map((x) => x.dag?.id ?? null));
+	const later = (id) => planNu.findIndex((x, i) => i > vanaf && x === id);
+	// Omwisselen kan alleen met een training die later deze week nog komt.
+	const kanWissel = $derived(!!gekozen && later(gekozen.id) >= 0);
+	$effect(() => {
+		if (!kanWissel && manier === 'wissel') manier = 'schuif';
+	});
+	const gevolg = $derived.by(() => {
+		if (!gekozen) return [];
+		const nieuw = MANIEREN[manier](planNu, vanaf, gekozen.id);
+		const naam = (id) => data.weekschema.find((d) => d.id === id);
+		return nieuw
+			.map((id, i) => ({ i, id }))
+			.filter(({ i, id }) => i > vanaf && id !== planNu[i])
+			.map(({ i, id }) => `${DAGEN_KORT[i]} ${naam(id)?.soort === 'rust' ? 'rust' : (naam(id)?.titel ?? 'vrij')}`);
+	});
+	const aangepast = $derived(data.weekplan.some((x, i) => i >= vanaf && x.gewisseld));
 </script>
 
 <main class="app stapel ruim">
@@ -85,6 +114,32 @@
 		</section>
 	{/if}
 
+	{#if !data.open && !data.gedaanVandaag && gymKeuzes.length}
+		<details class="kaart anders" bind:open={andersOpen}>
+			<summary class="rij uiteen"><strong>Andere training vandaag</strong><Icoon naam="pijl" grootte={18} /></summary>
+			<form method="POST" action="?/anders" class="stapel">
+				<input type="hidden" name="starten" value="1" />
+				<label class="veld"><span>Training</span>
+					<select name="dag" value={gekozen?.id} onchange={(e) => (keuze = Number(e.currentTarget.value))}>
+						{#each gymKeuzes as d}
+							{@const k = later(d.id)}
+							<option value={d.id}>{d.titel}{k >= 0 ? ` · stond op ${DAGEN[k]}` : ''}</option>
+						{/each}
+					</select>
+				</label>
+				<fieldset class="manieren">
+					<legend class="label">En {data.dag?.soort === 'gym' ? data.dag.titel : 'de rest van de week'}?</legend>
+					<label class:uit={!kanWissel}><input type="radio" name="manier" value="wissel" bind:group={manier} disabled={!kanWissel} /> <span><strong>Omwisselen</strong> · {kanWissel ? `${data.dag?.soort === 'gym' ? data.dag.titel : 'vandaag'} naar ${DAGEN[later(gekozen.id)]}` : 'kan niet, deze training was al eerder deze week'}</span></label>
+					<label><input type="radio" name="manier" value="schuif" bind:group={manier} /> <span><strong>Doorschuiven</strong> · alles één dag later</span></label>
+					<label><input type="radio" name="manier" value="alleen" bind:group={manier} /> <span><strong>Laten vallen</strong> · rest van de week blijft</span></label>
+				</fieldset>
+				<p class="klein rustig" style="margin:0">{gevolg.length ? `Deze week: ${gevolg.join(' · ')}` : 'De rest van de week blijft zoals hij is.'}</p>
+				{#if form?.andersFout}<p class="melding amber" style="margin:0">{form.andersFout}</p>{/if}
+				<button class="knop primair vol-breed">Start {gekozen?.titel} <Icoon naam="pijl" /></button>
+			</form>
+		</details>
+	{/if}
+
 	<!-- Groei = gym + eten + slaap (+ cardio) -->
 	<section class="stapel">
 		<div class="rij uiteen"><h2>Deze week</h2><span class="klein gedempt">Groei = gym + eten + slaap</span></div>
@@ -112,18 +167,23 @@
 
 	<!-- Week -->
 	<section class="weekstrook" aria-label="Weekschema">
-		{#each data.weekschema as d}
-			{@const datum = plusDagen(data.week.maandag, d.weekdag - 1)}
+		{#each data.weekplan.filter((x) => x.dag) as { datum, dag: d, gewisseld }}
 			{@const gedaan = data.week.trainingen.some((t) => t.datum === datum)}
 			{@const run = data.week.activiteiten.some((a) => a.datum === datum)}
-			<a href="/schema/{d.weekdag}" class="dagje" class:vandaag={d.weekdag === wd} class:gedaan>
-				<span class="label">{DAGEN_KORT[d.weekdag - 1]}</span>
+			<a href="/schema/{d.weekdag}" class="dagje" class:vandaag={datum === data.datum} class:gedaan class:gewisseld title={gewisseld ? 'Deze week verschoven' : undefined}>
+				<span class="label">{DAGEN_KORT[weekdag(datum) - 1]}</span>
 				<span class="bol">{#if gedaan}<Icoon naam="vink" grootte={16} />{:else}{d.soort === 'rust' ? '·' : d.titel.split(' ')[1] ?? d.titel[0]}{/if}</span>
 				<span class="soort">{d.soort === 'rust' ? 'rust' : d.titel.split(' ')[0].toLowerCase()}</span>
 				{#if run}<span class="stip" style="color: var(--koraal)"></span>{/if}
 			</a>
 		{/each}
 	</section>
+	{#if aangepast}
+		<form method="POST" action="?/herstelWeek" class="rij uiteen" style="margin-top: calc(-1 * var(--r-3))" use:enhance>
+			<span class="klein gedempt">Je schema is deze week aangepast.</span>
+			<button class="knop stil klein">Terug naar normaal</button>
+		</form>
+	{/if}
 
 	<!-- Eten vandaag -->
 	<a class="kaart eten-kaart" href="/eten">
@@ -183,4 +243,12 @@
 	.eten-kaart .groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-xl); }
 	.soort { font-size: 0.625rem; color: var(--tekst-gedempt); font-weight: 600; }
 	.gedaan .bol { background: var(--accent); color: var(--op-accent); }
+	.gewisseld .bol { box-shadow: inset 0 0 0 2px var(--accent); }
+	.anders summary { cursor: pointer; list-style: none; }
+	.anders summary::-webkit-details-marker { display: none; }
+	.anders[open] summary { margin-bottom: var(--r-3); }
+	.manieren { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--r-2); }
+	.manieren label { display: flex; gap: var(--r-2); align-items: center; }
+	.manieren .uit { opacity: 0.5; }
+	.manieren input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
 </style>

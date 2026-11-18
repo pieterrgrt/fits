@@ -4,7 +4,7 @@ import * as eten from '#lib/server/eten.js';
 import { doelenVan } from '#lib/server/etendoelen.js';
 import { gebruikerBijSleutel } from '#lib/server/sleutels.js';
 import { teVeel, telPoging } from '#lib/server/auth.js';
-import { vandaag, weekdag, plusDagen } from '#lib/datum.js';
+import { vandaag, plusDagen } from '#lib/datum.js';
 import { widget } from '#lib/widget.js';
 
 /*
@@ -23,8 +23,8 @@ export const GET = ({ request, getClientAddress }) => {
 	const d = vandaag();
 	const uit = widget({
 		datum: d,
-		dag: data.dag(id, weekdag(d)),
-		morgen: data.dag(id, weekdag(plusDagen(d, 1))),
+		dag: data.dagOp(id, d),
+		morgen: data.dagOp(id, plusDagen(d, 1)),
 		weekschema: data.dagen(id),
 		week: data.week(id, d),
 		open: data.openTraining(id),
