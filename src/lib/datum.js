@@ -42,3 +42,11 @@ export function weeknummer(d) {
 	const eersteDonderdag = new Date(Date.UTC(dt.getUTCFullYear(), 0, 4));
 	return 1 + Math.round(((dt - eersteDonderdag) / 86400000 - 3 + ((eersteDonderdag.getUTCDay() + 6) % 7)) / 7);
 }
+
+/** Datum waarop je een training deed: niet in de toekomst en hooguit 14 dagen terug. Anders null. */
+export function trainingsdatum(waarde, nu = vandaag()) {
+	const d = String(waarde ?? '');
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || alsTekst(alsDatum(d)) !== d) return null;
+	const terug = dagenTussen(d, nu);
+	return terug >= 0 && terug <= 14 ? d : null;
+}

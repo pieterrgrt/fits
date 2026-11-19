@@ -229,6 +229,7 @@
 			}
 		}}>
 			{#if afrondFout}<p class="melding amber" style="margin:0">{afrondFout}</p>{/if}
+			<label class="veld"><span>Gedaan op</span><input type="date" name="datum" value={data.training.datum} min={data.vroegst} max={data.vandaag} required /><small>Voer je een training van een andere dag in? Kies die dag.</small></label>
 			<label class="veld"><span>Notitie</span><textarea name="notitie" placeholder="Bv. bench bovenkant gehaald → zondag naar 52,5"></textarea></label>
 			<fieldset class="stapel krap tweeuur">
 				<legend class="label">Twee-uursoptie (na de gym)</legend>

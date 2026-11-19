@@ -64,8 +64,12 @@
 	</div>
 	{#if form?.fout}<p class="melding fout">{form.fout}</p>{/if}
 
-	<details class="klein">
+	<details class="klein" open={page.url.searchParams.has('datum')}>
 		<summary class="gedempt">Meer</summary>
+		<form method="POST" action="?/datum" class="rij datum" style="margin-top: var(--r-3)" use:enhance>
+			<label class="veld"><span>Gedaan op</span><input type="date" name="datum" value={t.datum} min={data.vroegst} max={data.vandaag} required /></label>
+			<button class="knop klein omlijnd">Datum opslaan</button>
+		</form>
 		<div class="rij" style="margin-top: var(--r-3)">
 			<form method="POST" action="?/heropen"><button class="knop klein omlijnd"><Icoon naam="bewerk" grootte={16} /> Sets aanpassen</button></form>
 			<form method="POST" action="?/verwijder" onsubmit={(e) => { if (!confirm('Deze training verwijderen?')) e.preventDefault(); }}>
@@ -77,5 +81,6 @@
 
 <style>
 	.naam { font-weight: 600; text-decoration: none; }
+	.datum { align-items: flex-end; }
 	.koraal-knop { --knop-vlak: var(--koraal); --knop-tekst: #160604; }
 </style>

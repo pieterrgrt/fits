@@ -47,7 +47,7 @@ export const load = ({ locals }) => {
 		onderhoud: g.onderhoud,
 		herstel,
 		licht,
-		gedaanVandaag: week.trainingen.some((t) => t.datum === d)
+		gedaanVandaag: week.trainingen.find((t) => t.datum === d)?.id ?? null
 	};
 };
 

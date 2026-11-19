@@ -3,6 +3,7 @@ import { een, alle, doe } from '#lib/server/db.js';
 import * as data from '#lib/server/data.js';
 import { PER_SLUG } from '#lib/oefeningen.js';
 import { lichteSets } from '#lib/groei.js';
+import { trainingsdatum, vandaag, plusDagen } from '#lib/datum.js';
 
 const laad = (locals, id) => {
 	data.sluitVergeten(locals.gebruiker.id);
@@ -35,7 +36,7 @@ export const load = ({ locals, params }) => {
 			gedaan: sets.filter((s) => s.item_id === it.id && s.slug === it.slug).map(({ id, nr, gewicht, reps, rir }) => ({ id, nr, gewicht, reps, rir }))
 		};
 	});
-	return { titel: t.titel, training: t, dag, items, stang: g.stang ?? 20 };
+	return { titel: t.titel, training: t, dag, items, stang: g.stang ?? 20, vandaag: vandaag(), vroegst: plusDagen(vandaag(), -14) };
 };
 
 const vervangingen = (trainingId) =>
@@ -113,7 +114,10 @@ export const actions = {
 		const f = await request.formData();
 		const extra = ['A', 'B', 'C'].includes(String(f.get('extra'))) ? String(f.get('extra')) : null;
 		const notitie = String(f.get('notitie') ?? '').trim().slice(0, 2000) || null;
-		doe("UPDATE trainingen SET eind = datetime('now'), notitie = ?, extra = ? WHERE id = ?", notitie, extra, t.id);
+		// Training van een andere dag achteraf ingevoerd? Dan telt hij op die dag, niet vandaag.
+		const datum = f.has('datum') ? trainingsdatum(f.get('datum')) : t.datum;
+		if (!datum) return fail(400, { fout: 'Kies een datum van vandaag of hooguit 14 dagen terug.' });
+		doe("UPDATE trainingen SET eind = datetime('now'), notitie = ?, extra = ?, datum = ? WHERE id = ?", notitie, extra, datum, t.id);
 		redirect(303, `/logboek/${t.id}?klaar`);
 	},
 	stoppen: async ({ locals, params }) => {

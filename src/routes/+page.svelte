@@ -114,6 +114,9 @@
 		</section>
 	{/if}
 
+	{#if !data.open && data.gedaanVandaag}
+		<p class="klein gedempt" style="margin:0">Was die training eigenlijk van een andere dag? <a href="/logboek/{data.gedaanVandaag}?datum">Pas de datum aan</a>, dan kun je vandaag weer kiezen.</p>
+	{/if}
 	{#if !data.open && !data.gedaanVandaag && gymKeuzes.length}
 		<details class="kaart anders" bind:open={andersOpen}>
 			<summary class="rij uiteen"><strong>Andere training vandaag</strong><Icoon naam="pijl" grootte={18} /></summary>
