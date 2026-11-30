@@ -19,10 +19,16 @@ export const load = ({ locals, params }) => {
 	const dag = t.dag_id ? data.dag(g.id, t.dag_id, { opId: true }) : null;
 	const sets = data.setsVan(t.id);
 	const vandaagAnders = vervangingen(t.id);
-	const items = (dag?.items ?? []).map((schemaItem) => {
+	// Gecombineerde training (gemiste dag ingehaald)? Dan de oefeningen en sets uit dat plan.
+	const plan = data.trainingsplan(t.id);
+	const schemaItems = plan.length
+		? plan.map((p) => ({ ...data.item(g.id, p.item_id), plan: p.sets, uit: p.dag_id !== t.dag_id ? p.dag_titel : null })).filter((x) => x.id)
+		: (dag?.items ?? []);
+	const items = schemaItems.map((schemaItem) => {
 		// Alleen vandaag een andere oefening? Dan rekent alles verder met die oefening.
 		const anders = vandaagAnders.get(schemaItem.id);
-		const it = anders ? { ...schemaItem, ...data.vervanging(g.id, schemaItem, anders), sinds: null, sets_tijdelijk: null, vervangt: schemaItem.slug } : schemaItem;
+		const metVervanging = anders ? { ...schemaItem, ...data.vervanging(g.id, schemaItem, anders), sinds: null, sets_tijdelijk: null, vervangt: schemaItem.slug } : schemaItem;
+		const it = metVervanging.plan != null ? { ...metVervanging, sets_tijdelijk: metVervanging.plan } : metVervanging;
 		const vorige = it.slug ? data.geschiedenis(g.id, it.slug, { limiet: 1, behalve: t.id })[0] ?? null : null;
 		const aantal = it.sets_tijdelijk ?? it.sets;
 		return {
@@ -42,10 +48,17 @@ export const load = ({ locals, params }) => {
 const vervangingen = (trainingId) =>
 	new Map(alle('SELECT item_id, slug FROM vervangingen WHERE training_id = ?', trainingId).map((r) => [r.item_id, r.slug]));
 
+/** Hoort dit schema-item bij deze training? Gewoon: van zijn dag. Gecombineerd: in het plan. */
+function hoortBij(t, it) {
+	if (!it) return false;
+	const plan = data.trainingsplan(t.id);
+	return plan.length ? plan.some((p) => p.item_id === it.id) : it.dag_id === t.dag_id;
+}
+
 /** Het item zoals het in deze training geldt: met de vervanging voor vandaag, als die er is. */
 function itemVandaag(locals, t, itemId) {
 	const it = data.item(locals.gebruiker.id, itemId);
-	if (!it || it.dag_id !== t.dag_id) return null;
+	if (!hoortBij(t, it)) return null;
 	const anders = vervangingen(t.id).get(it.id);
 	return anders ? { ...it, ...data.vervanging(locals.gebruiker.id, it, anders) } : it;
 }
@@ -83,7 +96,7 @@ export const actions = {
 		const f = await request.formData();
 		const it = data.item(locals.gebruiker.id, Number(f.get('item')));
 		const slug = String(f.get('slug'));
-		if (!it || !it.wissel || it.dag_id !== t.dag_id || !PER_SLUG[slug]) return fail(400, { fout: 'Kan dat niet kiezen.' });
+		if (!hoortBij(t, it) || !it.wissel || !PER_SLUG[slug]) return fail(400, { fout: 'Kan dat niet kiezen.' });
 		data.vervang(locals.gebruiker.id, it, slug);
 		return { ok: true };
 	},
@@ -92,7 +105,7 @@ export const actions = {
 		const f = await request.formData();
 		const it = data.item(locals.gebruiker.id, Number(f.get('id')));
 		const slug = String(f.get('slug'));
-		if (!it || it.dag_id !== t.dag_id || !PER_SLUG[slug]) return fail(400, { fout: 'Kan deze oefening niet vervangen.' });
+		if (!hoortBij(t, it) || !PER_SLUG[slug]) return fail(400, { fout: 'Kan deze oefening niet vervangen.' });
 		if (f.get('bereik') === 'schema') {
 			data.vervang(locals.gebruiker.id, it, slug);
 			doe('DELETE FROM vervangingen WHERE training_id = ? AND item_id = ?', t.id, it.id);

@@ -2,6 +2,9 @@ import { een, alle, doe, transactie } from './db.js';
 import { oefening } from '#lib/oefeningen.js';
 import { advies, doelVandaag } from '#lib/progressie.js';
 import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
+import { combineer } from '#lib/combineren.js';
+import { groepenVan } from '#lib/volume.js';
+import { nogNietHersteld } from '#lib/groei.js';
 
 const leesItem = (x) => ({ ...x, opties: x.opties ? JSON.parse(x.opties) : [], wissel: !!x.wissel, per_stuk: !!x.per_stuk });
 const leesDag = (d) => ({ ...d, warmup: d.warmup ? JSON.parse(d.warmup) : null });
@@ -64,6 +67,69 @@ export function zetWeekplan(gebruikerId, datum, plan) {
 export function herstelWeekplan(gebruikerId, datum = nu()) {
 	doe('DELETE FROM planwissels WHERE gebruiker_id = ? AND datum BETWEEN ? AND ?', gebruikerId, datum, plusDagen(maandag(datum), 6));
 }
+
+/* ---------- Gemiste training inhalen: combineren met vandaag ---------- */
+
+/**
+ * Gymdagen eerder deze week die je miste: geen training op die datum, en die dag ook daarna niet
+ * gedaan, ingehaald of later deze week nog gepland. Meest recente eerst: [{ datum, dag }]
+ */
+export function gemisteDagen(gebruikerId, datum = nu()) {
+	const plan = weekplan(gebruikerId, datum);
+	const vanaf = weekdag(datum) - 1;
+	const ma = plan[0].datum;
+	const gedaan = alle('SELECT datum, dag_id FROM trainingen WHERE gebruiker_id = ? AND datum BETWEEN ? AND ?', gebruikerId, ma, datum);
+	const ingehaald = alle(
+		`SELECT t.datum, i.dag_id FROM trainingsitems ti JOIN trainingen t ON t.id = ti.training_id JOIN items i ON i.id = ti.item_id
+		 WHERE t.gebruiker_id = ? AND t.datum BETWEEN ? AND ?`,
+		gebruikerId, ma, datum
+	);
+	const nogGepland = new Set(plan.slice(vanaf).map((x) => x.dag?.id));
+	return plan
+		.slice(0, vanaf)
+		.filter(
+			({ datum: d, dag: dg }) =>
+				dg?.soort === 'gym' &&
+				!nogGepland.has(dg.id) &&
+				!gedaan.some((t) => t.datum === d) &&
+				![...gedaan, ...ingehaald].some((t) => t.dag_id === dg.id && t.datum >= d)
+		)
+		.reverse();
+}
+
+const groepenVanDag = (d) => [...new Set((d?.soort === 'gym' ? d.items : []).flatMap((it) => (it.slug ? groepenVan(it.slug) : [])))];
+
+/** Voorstel: de training van vandaag gecombineerd met (een deel van) een gemiste dag. Null als dat niet kan. */
+export function combinatie(gebruikerId, gemistId, datum = nu()) {
+	const vandaag = dagOp(gebruikerId, datum);
+	const gemist = dag(gebruikerId, gemistId, { opId: true });
+	if (vandaag?.soort !== 'gym' || gemist?.soort !== 'gym' || gemist.id === vandaag.id) return null;
+	const effectief = (d) => d.items.map((it) => ({ ...it, sets: it.sets_tijdelijk ?? it.sets }));
+	const moe = nogNietHersteld(recenteSets(gebruikerId), groepenVanDag(gemist), groepenVan).map((h) => h.groep);
+	const morgen = groepenVanDag(dagOp(gebruikerId, plusDagen(datum, 1)));
+	return { vandaag, gemist, ...combineer({ vandaag: effectief(vandaag), gemist: effectief(gemist), morgen, moe }) };
+}
+
+export function startCombinatie(gebruikerId, c, datum = nu()) {
+	const licht = isLichteWeek(gebruikerId, datum) ? 1 : 0;
+	return transactie(() => {
+		const id = Number(
+			doe('INSERT INTO trainingen (gebruiker_id, dag_id, titel, datum, licht) VALUES (?, ?, ?, ?, ?)', gebruikerId, c.vandaag.id, `${c.vandaag.titel} + ${c.gemist.titel}`, datum, licht)
+				.lastInsertRowid
+		);
+		c.items.forEach((it, i) => doe('INSERT INTO trainingsitems (training_id, item_id, positie, sets) VALUES (?, ?, ?, ?)', id, it.id, i + 1, it.sets));
+		return id;
+	});
+}
+
+/** De oefeningen van een gecombineerde training, met de dag waar ze vandaan komen. Leeg bij een gewone training. */
+export const trainingsplan = (trainingId) =>
+	alle(
+		`SELECT ti.item_id, ti.sets, d.id AS dag_id, d.titel AS dag_titel FROM trainingsitems ti
+		 JOIN items i ON i.id = ti.item_id JOIN dagen d ON d.id = i.dag_id
+		 WHERE ti.training_id = ? ORDER BY ti.positie`,
+		trainingId
+	);
 
 export function item(gebruikerId, itemId) {
 	const x = een('SELECT i.* FROM items i JOIN dagen d ON d.id = i.dag_id WHERE i.id = ? AND d.gebruiker_id = ?', itemId, gebruikerId);

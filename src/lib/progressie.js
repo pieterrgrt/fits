@@ -101,9 +101,11 @@ export function advies(item, oef, sessies, vandaag) {
 		};
 	}
 
-	// Laatste set drie sessies op rij onder de onderkant → één set minder
+	// Laatste set drie sessies op rij onder de onderkant → één set minder. Een sessie met bewust minder
+	// sets (gemiste dag ingehaald in een gecombineerde training) telt met de laatste set die je deed.
 	const drie = opDitGewicht.slice(0, 3);
-	if (drie.length === 3 && drie.every((s) => (s.sets[gepland - 1]?.reps ?? 0) < min) && gepland > 2) {
+	const laatsteSet = (s) => s.sets[Math.min(gepland, s.sets.length) - 1]?.reps ?? 0;
+	if (drie.length === 3 && drie.every((s) => laatsteSet(s) < min) && gepland > 2) {
 		return {
 			soort: 'set-minder',
 			tekst: `De laatste set lukte drie sessies op rij niet. Zelfde gewicht, één set minder (${gepland - 1}), en de week erna weer opbouwen.`,

@@ -23,21 +23,26 @@
 	const vanaf = $derived(wd - 1);
 	const gymKeuzes = $derived(data.weekschema.filter((d) => d.soort === 'gym' && d.id !== data.dag?.id));
 	let keuze = $state(null);
-	let manier = $state('wissel');
+	let manier = $state('combineer');
 	let andersOpen = $state(false);
 	$effect(() => {
 		if (form?.andersFout) andersOpen = true;
 	});
-	const gekozen = $derived(gymKeuzes.find((d) => d.id === keuze) ?? gymKeuzes[0]);
+	// Gemiste dag deze week? Dan staat die voorop, om te combineren met vandaag.
+	const combi = (id) => data.combinaties.find((c) => c.dagId === id);
+	const gekozen = $derived(gymKeuzes.find((d) => d.id === keuze) ?? gymKeuzes.find((d) => combi(d.id)) ?? gymKeuzes[0]);
 	const planNu = $derived(data.weekplan.map((x) => x.dag?.id ?? null));
 	const later = (id) => planNu.findIndex((x, i) => i > vanaf && x === id);
-	// Omwisselen kan alleen met een training die later deze week nog komt.
+	// Omwisselen kan alleen met een training die later deze week nog komt; combineren alleen met een gemiste.
 	const kanWissel = $derived(!!gekozen && later(gekozen.id) >= 0);
+	const voorstel = $derived(gekozen && combi(gekozen.id));
+	const standaardManier = (id) => (combi(id) ? 'combineer' : later(id) >= 0 ? 'wissel' : 'schuif');
 	$effect(() => {
-		if (!kanWissel && manier === 'wissel') manier = 'schuif';
+		if ((manier === 'combineer' && !voorstel) || (manier === 'wissel' && !kanWissel)) manier = gekozen ? standaardManier(gekozen.id) : 'schuif';
 	});
+	const gemistOp = (c) => DAGEN[weekdag(c.datum) - 1];
 	const gevolg = $derived.by(() => {
-		if (!gekozen) return [];
+		if (!gekozen || !MANIEREN[manier]) return [];
 		const nieuw = MANIEREN[manier](planNu, vanaf, gekozen.id);
 		const naam = (id) => data.weekschema.find((d) => d.id === id);
 		return nieuw
@@ -119,26 +124,65 @@
 	{/if}
 	{#if !data.open && !data.gedaanVandaag && gymKeuzes.length}
 		<details class="kaart anders" bind:open={andersOpen}>
-			<summary class="rij uiteen"><strong>Andere training vandaag</strong><Icoon naam="pijl" grootte={18} /></summary>
+			<summary class="rij uiteen">
+				{#if data.combinaties.length}
+					<span class="stapel krap" style="gap: 2px"><strong>Andere training of inhalen</strong><span class="klein rustig">{data.combinaties[0].titel} gemist op {gemistOp(data.combinaties[0])}: haal het belangrijkste vandaag in</span></span>
+				{:else}
+					<strong>Andere training vandaag</strong>
+				{/if}
+				<Icoon naam="pijl" grootte={18} />
+			</summary>
 			<form method="POST" action="?/anders" class="stapel">
 				<input type="hidden" name="starten" value="1" />
 				<label class="veld"><span>Training</span>
-					<select name="dag" value={gekozen?.id} onchange={(e) => (keuze = Number(e.currentTarget.value))}>
+					<select
+						name="dag"
+						value={gekozen?.id}
+						onchange={(e) => {
+							keuze = Number(e.currentTarget.value);
+							manier = standaardManier(keuze);
+						}}
+					>
 						{#each gymKeuzes as d}
 							{@const k = later(d.id)}
-							<option value={d.id}>{d.titel}{k >= 0 ? ` · stond op ${DAGEN[k]}` : ''}</option>
+							{@const c = combi(d.id)}
+							<option value={d.id}>{d.titel}{c ? ` · gemist op ${gemistOp(c)}` : k >= 0 ? ` · stond op ${DAGEN[k]}` : ''}</option>
 						{/each}
 					</select>
 				</label>
 				<fieldset class="manieren">
 					<legend class="label">En {data.dag?.soort === 'gym' ? data.dag.titel : 'de rest van de week'}?</legend>
+					{#if voorstel}
+						<label><input type="radio" name="manier" value="combineer" bind:group={manier} /> <span><strong>Combineren</strong> · {data.dag.titel} + het belangrijkste van {gekozen.titel}, ±{voorstel.minuten} min</span></label>
+					{/if}
 					<label class:uit={!kanWissel}><input type="radio" name="manier" value="wissel" bind:group={manier} disabled={!kanWissel} /> <span><strong>Omwisselen</strong> · {kanWissel ? `${data.dag?.soort === 'gym' ? data.dag.titel : 'vandaag'} naar ${DAGEN[later(gekozen.id)]}` : 'kan niet, deze training was al eerder deze week'}</span></label>
 					<label><input type="radio" name="manier" value="schuif" bind:group={manier} /> <span><strong>Doorschuiven</strong> · alles één dag later</span></label>
 					<label><input type="radio" name="manier" value="alleen" bind:group={manier} /> <span><strong>Laten vallen</strong> · rest van de week blijft</span></label>
 				</fieldset>
-				<p class="klein rustig" style="margin:0">{gevolg.length ? `Deze week: ${gevolg.join(' · ')}` : 'De rest van de week blijft zoals hij is.'}</p>
+				{#if manier === 'combineer' && voorstel}
+					<div class="stapel krap combi">
+						<span class="label">{voorstel.items.length} oefeningen · {voorstel.sets} werksets · ±{voorstel.minuten} min{data.minuten ? ` (normaal ±${data.minuten})` : ''}</span>
+						<ol class="lijst">
+							{#each voorstel.items as it}
+								<li class="rij uiteen">
+									<span>{it.naam} <span class="gedempt">· {it.sets} sets{it.sets < it.schema ? ` (i.p.v. ${it.schema})` : ''}</span></span>
+									{#if it.uit}<span class="chip omlijnd">uit {it.uit}</span>{/if}
+								</li>
+							{/each}
+						</ol>
+						{#if voorstel.ingeleverd.length}
+							<p class="klein rustig" style="margin:0"><strong>Minder van {data.dag.titel}:</strong> {voorstel.ingeleverd.map((x) => (x.naar ? `${x.naam} ${x.van} → ${x.naar} sets` : `${x.naam} valt weg`)).join(' · ')}</p>
+						{/if}
+						{#if voorstel.overgeslagen.length}
+							<p class="klein rustig" style="margin:0"><strong>Niet ingehaald:</strong> {voorstel.overgeslagen.map((x) => `${x.naam} (${x.reden})`).join(' · ')}</p>
+						{/if}
+						<p class="klein gedempt" style="margin:0">Je haalt vooral in wat vandaag niet aan bod komt, met een set minder. Per spiergroep hooguit 10 sets en in totaal hooguit 90 minuten: daarna levert een set weinig meer op. De rest van de week blijft zoals hij is.</p>
+					</div>
+				{:else}
+					<p class="klein rustig" style="margin:0">{gevolg.length ? `Deze week: ${gevolg.join(' · ')}` : 'De rest van de week blijft zoals hij is.'}</p>
+				{/if}
 				{#if form?.andersFout}<p class="melding amber" style="margin:0">{form.andersFout}</p>{/if}
-				<button class="knop primair vol-breed">Start {gekozen?.titel} <Icoon naam="pijl" /></button>
+				<button class="knop primair vol-breed">Start {manier === 'combineer' && voorstel ? `${data.dag.titel} + ${gekozen.titel}` : gekozen?.titel} <Icoon naam="pijl" /></button>
 			</form>
 		</details>
 	{/if}
@@ -253,5 +297,7 @@
 	.manieren { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--r-2); }
 	.manieren label { display: flex; gap: var(--r-2); align-items: center; }
 	.manieren .uit { opacity: 0.5; }
+	.combi { padding: var(--r-3); border-radius: var(--hoek-m); background: var(--vlak-hoog); }
+	.combi .lijst li { padding: var(--r-1) 0; gap: var(--r-2); }
 	.manieren input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
 </style>

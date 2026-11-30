@@ -368,6 +368,17 @@ const MIGRATIES = [
 		dag_id INTEGER NOT NULL REFERENCES dagen(id) ON DELETE CASCADE,  -- deze dag van je schema op die datum
 		PRIMARY KEY (gebruiker_id, datum)
 	);
+	`,
+	// 8: gecombineerde training (gemiste dag inhalen): welke oefeningen met hoeveel sets. Alleen toevoegend;
+	// een training zonder rijen hier volgt gewoon zijn dag uit het schema.
+	`
+	CREATE TABLE trainingsitems (
+		training_id INTEGER NOT NULL REFERENCES trainingen(id) ON DELETE CASCADE,
+		item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+		positie INTEGER NOT NULL,
+		sets INTEGER NOT NULL,
+		PRIMARY KEY (training_id, item_id)
+	);
 	`
 ];
 

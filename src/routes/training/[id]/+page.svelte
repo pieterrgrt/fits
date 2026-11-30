@@ -121,7 +121,7 @@
 			<button class="koptekst" onclick={() => (open = open === it.id ? null : it.id)} aria-expanded={open === it.id}>
 				<span class="nummer" class:volt={af}>{#if af}<Icoon naam="vink" grootte={18} />{:else}{n + 1}{/if}</span>
 				<span class="stapel krap" style="gap: 2px; text-align: left">
-					<span class="naam">{it.wissel ? 'Wisselslot' : ''}{it.wissel && it.oef ? ' · ' : ''}{it.oef?.naam ?? ''}</span>
+					<span class="naam">{it.wissel ? 'Wisselslot' : ''}{it.wissel && it.oef ? ' · ' : ''}{it.oef?.naam ?? ''}{#if it.uit}<span class="chip omlijnd uit">uit {it.uit}</span>{/if}</span>
 					<span class="klein gedempt">
 						{sets} × {it.reps_min}{it.reps_max !== it.reps_min ? '–' + it.reps_max : ''}{sec ? ' sec' : ''} ·
 						{it.gewicht ? gewichtTekst(it) : it.gewicht === 0 ? 'lichaamsgewicht' : 'zoek gewicht'}
@@ -253,6 +253,7 @@
 {/if}
 
 <style>
+	.uit { margin-left: var(--r-2); vertical-align: middle; font-size: var(--maat-xs); }
 	.kop {
 		position: sticky;
 		top: 0;

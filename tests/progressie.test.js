@@ -47,6 +47,11 @@ test('laatste set drie keer gemist → één set minder', () => {
 	assert.equal(a.sets, 3);
 });
 
+test('sessie met bewust minder sets (ingehaald) telt niet als gemiste laatste set', () => {
+	const sessies = [s('2026-10-20', [10, 9, 8]), s('2026-10-13', [10, 9, 8, 7]), s('2026-10-06', [10, 9, 8, 7])];
+	assert.notEqual(advies(item(), compound, sessies, '2026-10-25').soort, 'set-minder');
+});
+
 test('vier weken stilstand → vervangen', () => {
 	const sessies = [s('2026-10-20', [10, 9, 9, 8]), s('2026-09-25', [10, 10, 9, 8])];
 	const a = advies(item({ sinds: '2026-09-20' }), compound, sessies, '2026-10-25');

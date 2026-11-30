@@ -5,9 +5,39 @@ import * as eten from '#lib/server/eten.js';
 import { doelenVan } from '#lib/server/etendoelen.js';
 import { vandaag, weekdag, plusDagen } from '#lib/datum.js';
 import { MANIEREN } from '#lib/weekplan.js';
+import { rondMinuten, duur } from '#lib/combineren.js';
 import { oefening } from '#lib/oefeningen.js';
 import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { groepenVan, SPIERGROEPEN } from '#lib/volume.js';
+
+const naamVan = (slug) => (slug ? (oefening(slug)?.naam ?? slug) : 'Wisselslot');
+const REDEN = {
+	vandaag: () => 'zit al in vandaag',
+	wissel: () => 'wisselslot',
+	genoeg: (x) => `${SPIERGROEPEN.find((g) => g.id === x.groep)?.naam ?? x.groep} heeft al genoeg sets`,
+	tijd: () => 'past niet meer'
+};
+
+/** Voorstellen om een gemiste dag deze week in te halen bij de training van vandaag. */
+function combinaties(g, d) {
+	return data
+		.gemisteDagen(g.id, d)
+		.map(({ datum, dag }) => {
+			const c = data.combinatie(g.id, dag.id, d);
+			if (!c?.ingehaald) return null;
+			return {
+				dagId: dag.id,
+				titel: dag.titel,
+				datum,
+				minuten: rondMinuten(c.minuten),
+				sets: c.sets,
+				items: c.items.map((it) => ({ ...it, naam: naamVan(it.slug), uit: it.bron === 'inhaal' ? dag.titel : null })),
+				ingeleverd: c.ingeleverd.map((x) => ({ naam: naamVan(x.slug), van: x.van, naar: x.naar })),
+				overgeslagen: c.overgeslagen.map((x) => ({ naam: naamVan(x.slug), reden: REDEN[x.reden](x) }))
+			};
+		})
+		.filter(Boolean);
+}
 
 export const load = ({ locals }) => {
 	const g = locals.gebruiker;
@@ -30,6 +60,7 @@ export const load = ({ locals }) => {
 	const licht = data.isLichteWeek(g.id, d);
 	if (licht) for (const it of items) it.sets_tijdelijk = lichteSets(it.sets_tijdelijk ?? it.sets);
 	const gewicht = data.laatsteGewicht(g.id)?.gewicht ?? g.gewicht;
+	const gedaanVandaag = week.trainingen.find((t) => t.datum === d)?.id ?? null;
 	return {
 		titel: 'Vandaag',
 		datum: d,
@@ -47,7 +78,9 @@ export const load = ({ locals }) => {
 		onderhoud: g.onderhoud,
 		herstel,
 		licht,
-		gedaanVandaag: week.trainingen.find((t) => t.datum === d)?.id ?? null
+		gedaanVandaag,
+		minuten: dagVanVandaag?.soort === 'gym' ? rondMinuten(duur(items.filter((it) => it.slug).map((it) => ({ ...it, sets: it.sets_tijdelijk ?? it.sets })))) : null,
+		combinaties: !open && !gedaanVandaag && dagVanVandaag?.soort === 'gym' ? combinaties(g, d) : []
 	};
 };
 
@@ -74,6 +107,13 @@ export const actions = {
 		const d = vandaag();
 		const keuze = data.dag(g.id, Number(f.get('dag')), { opId: true });
 		if (!keuze) return fail(400, { andersFout: 'Die dag bestaat niet.' });
+		if (f.get('manier') === 'combineer') {
+			// Gemiste dag inhalen: vandaag blijft, met het belangrijkste van die dag erbij.
+			const gemist = data.gemisteDagen(g.id, d).some((x) => x.dag.id === keuze.id);
+			const c = gemist && data.combinatie(g.id, keuze.id, d);
+			if (!c?.ingehaald) return fail(400, { andersFout: `${keuze.titel} kun je vandaag niet combineren.` });
+			redirect(303, `/training/${data.startCombinatie(g.id, c, d)}`);
+		}
 		const manier = MANIEREN[String(f.get('manier'))] ?? MANIEREN.alleen;
 		const plan = data.weekplan(g.id, d).map((x) => x.dag?.id ?? null);
 		data.zetWeekplan(g.id, d, manier(plan, weekdag(d) - 1, keuze.id));

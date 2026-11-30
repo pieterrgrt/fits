@@ -23,18 +23,25 @@ export const BEREIK = [10, 20];
 
 const groepVanSpier = Object.fromEntries(SPIERGROEPEN.flatMap((g) => g.spieren.map((s) => [s, g.id])));
 
+/**
+ * Wat één set van een oefening per spiergroep telt: { groep-id: 1 (primair) of ½ (secundair) }.
+ * Een spier telt per set maar één keer per groep (rug = lats + midden-rug is samen 1). Warming-up telt niet.
+ */
+export function bijdrage(slug) {
+	const o = PER_SLUG[slug];
+	if (!o || o.soort === 'warming-up') return {};
+	const prim = new Set(o.spieren.primair.map((m) => groepVanSpier[m]).filter(Boolean));
+	const sec = new Set(o.spieren.secundair.map((m) => groepVanSpier[m]).filter((g) => g && !prim.has(g)));
+	return Object.fromEntries([...[...prim].map((g) => [g, 1]), ...[...sec].map((g) => [g, 0.5])]);
+}
+
 /** sets: [{ slug, reps }] of [{ slug, aantal }] → { groep-id: sets } */
 export function volume(sets) {
 	const uit = Object.fromEntries(SPIERGROEPEN.map((g) => [g.id, 0]));
 	for (const s of sets) {
-		const o = PER_SLUG[s.slug];
-		if (!o || o.soort === 'warming-up' || s.reps === 0) continue;
+		if (s.reps === 0) continue;
 		const n = s.aantal ?? 1;
-		// Een spier telt per set maar één keer per groep (rug = lats + midden-rug is samen 1).
-		const prim = new Set(o.spieren.primair.map((m) => groepVanSpier[m]).filter(Boolean));
-		const sec = new Set(o.spieren.secundair.map((m) => groepVanSpier[m]).filter((g) => g && !prim.has(g)));
-		for (const g of prim) uit[g] += n;
-		for (const g of sec) uit[g] += n / 2;
+		for (const [g, f] of Object.entries(bijdrage(s.slug))) uit[g] += n * f;
 	}
 	for (const g in uit) uit[g] = Math.round(uit[g] * 2) / 2;
 	return uit;
