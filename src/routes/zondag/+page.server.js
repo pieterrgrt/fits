@@ -48,7 +48,8 @@ export const load = ({ locals }) => {
 					g, week.maandag, week.zondag
 				)
 			),
-			gepland
+			gepland,
+			...data.tekortDezeWeek(g, d)
 		},
 		dagen: dagen.map((dag) => ({
 			id: dag.id,

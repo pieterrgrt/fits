@@ -3,7 +3,7 @@ import { oefening } from '#lib/oefeningen.js';
 import { advies, doelVandaag } from '#lib/progressie.js';
 import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
 import { combineer, pasAan, inkorten, duur, rondMinuten, KORTER } from '#lib/combineren.js';
-import { groepenVan } from '#lib/volume.js';
+import { groepenVan, weekTekort } from '#lib/volume.js';
 import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { ingehaald } from '#lib/weekplan.js';
 
@@ -310,6 +310,35 @@ export function week(gebruikerId, datum = nu()) {
 		activiteiten: alle('SELECT * FROM activiteiten WHERE gebruiker_id = ? AND datum BETWEEN ? AND ? ORDER BY begin', gebruikerId, ma, zo),
 		weekregel: een('SELECT * FROM weekregels WHERE gebruiker_id = ? AND week = ?', gebruikerId, ma)
 	};
+}
+
+/**
+ * Sets die je deze week per spiergroep misliep door gemiste of ingekorte gymdagen (zie weekTekort).
+ * Gepland = je schema met tijdelijk minder sets, in een lichte week de helft. Dagen die vandaag of later
+ * deze week nog in je weekplan staan tellen pas mee als je eraan begint.
+ */
+export function tekortDezeWeek(gebruikerId, datum = nu()) {
+	const plan = weekplan(gebruikerId, datum);
+	const licht = isLichteWeek(gebruikerId, datum);
+	const dagenGym = dagen(gebruikerId).filter((d) => d.soort === 'gym');
+	const sets = alle(
+		`SELECT s.item_id, s.slug, s.reps, t.dag_id, t.eind IS NULL AS open FROM sets s JOIN trainingen t ON t.id = s.training_id
+		 WHERE t.gebruiker_id = ? AND t.datum BETWEEN ? AND ?`,
+		gebruikerId, plan[0].datum, plan[6].datum
+	);
+	return weekTekort({
+		dagen: dagenGym.map((d) => ({
+			id: d.id,
+			titel: d.titel,
+			datum: plan.find((x) => x.dag?.id === d.id)?.datum ?? plusDagen(plan[0].datum, d.weekdag - 1),
+			items: d.items.map((it) => {
+				const n = it.sets_tijdelijk ?? it.sets;
+				return { id: it.id, slug: it.slug, sets: licht ? lichteSets(n) : n };
+			})
+		})),
+		sets,
+		nog: plan.slice(weekdag(datum) - 1).map((x) => x.dag?.id).filter(Boolean)
+	});
 }
 
 export const dagregel = (gebruikerId, datum = nu()) =>

@@ -1,12 +1,12 @@
 <script>
 	import { enhance } from '$app/forms';
-	import { mooi, hoeLang, weeknummer } from '#lib/datum.js';
+	import { mooi, hoeLang, weeknummer, weekdag, DAGEN_KORT } from '#lib/datum.js';
 	import { gewichtTekst, getal, repsTekst } from '#lib/gewicht.js';
 	import { oefening } from '#lib/oefeningen.js';
 	import Figuur from '#lib/figuur/Figuur.svelte';
 	import Icoon from '#lib/Icoon.svelte';
 	import Volume from '#lib/Volume.svelte';
-	import { SPIERGROEPEN, BEREIK } from '#lib/volume.js';
+	import { SPIERGROEPEN, BEREIK, tekortPerGroep } from '#lib/volume.js';
 
 	let { data, form } = $props();
 	const bewaar = () => async ({ update }) => update({ reset: false });
@@ -22,6 +22,26 @@
 	const gewichtGem = $derived(gem(data.week.dagregels, 'gewicht'));
 	const wr = $derived(data.week.weekregel ?? {});
 	const tekort = $derived(Object.entries(data.volume.gepland).filter(([, n]) => n < BEREIK[0]).sort((a, b) => a[1] - b[1]));
+	const regels = $derived(tekortPerGroep(data.volume));
+	// Niets gemist, maar je schema plant zelf te weinig: één samenvattende regel in plaats van elke week dezelfde zinnen.
+	const alleenSchema = $derived(regels.filter((r) => r.tekort < 1 && r.gepland < BEREIK[0]));
+	const tekortRegels = $derived(regels.filter((r) => !alleenSchema.includes(r)));
+	const STATUS = { gemist: 'gemist', ingekort: 'ingekort', ingehaald: 'ingehaald, korter', nog: 'nog te gaan', bezig: 'bezig' };
+	const dagLabel = (d) => `${d.titel} (${DAGEN_KORT[weekdag(d.datum) - 1]})`;
+	const doel = `${BEREIK[0]}–${BEREIK[1]}`;
+	const sets = (n) => `${getal(n)} ${n === 1 ? 'set' : 'sets'}`;
+	// "Borst kwam deze week op 6 sets, je doel is 10–20." + wat je misliep en waardoor.
+	const stand = (r) =>
+		r.nog.length
+			? `staat op ${sets(r.gedaan)}, met ${lijstTekst(r.nog.map(dagLabel))} erbij ${getal(r.verwacht)}; je doel is ${doel}.`
+			: `kwam deze week op ${sets(r.gedaan)}, je doel is ${doel}.`;
+	const waardoor = (r) =>
+		[
+			r.tekort >= 1 && `${sets(r.tekort)} liep je mis: ${lijstTekst(r.oorzaken.map((o) => `${dagLabel(o)} ${STATUS[o.status]} (−${getal(o.n)})`))}.`,
+			r.gepland < BEREIK[0] && `Ook je schema plant er maar ${getal(r.gepland)}.`
+		].filter(Boolean).join(' ');
+	const lijstTekst = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} en ${l.at(-1)}`);
+	const gemisteDagen = $derived(data.volume.dagen.filter((d) => d.totaal > 0));
 	const naamVan = (id) => SPIERGROEPEN.find((g) => g.id === id)?.naam.toLowerCase();
 </script>
 
@@ -153,7 +173,24 @@
 	<section class="stapel">
 		<div class="rij"><span class="stap">3</span><h2>Sets per spiergroep</h2></div>
 		<p class="rustig" style="margin:0">Groeit een spiergroep niet en zit hij onder de 10? Geef hem in het wisselslot of met een extra set wat meer.</p>
-		<div class="kaart"><Volume gedaan={data.volume.gedaan} gepland={data.volume.gepland} /></div>
+		{#if regels.length || gemisteDagen.length}
+			<div class="kaart stapel krap tekort">
+				<span class="label">Deze week</span>
+				{#each tekortRegels as r (r.id)}
+					<p class="klein" style="margin:0"><strong>{r.naam}</strong> {stand(r)} <span class="gedempt">{waardoor(r)}</span></p>
+				{/each}
+				{#if alleenSchema.length}
+					<p class="klein" style="margin:0"><span class="gedempt">Volgens je schema al onder de {BEREIK[0]}:</span> {lijstTekst(alleenSchema.map((r) => `${r.naam.toLowerCase()} (${getal(r.verwacht)})`))}.</p>
+				{/if}
+				{#if gemisteDagen.length}
+					<p class="klein gedempt" style="margin:0">
+						Per training: {lijstTekst(gemisteDagen.map((d) => `${dagLabel(d)} ${STATUS[d.status]}, ${sets(d.totaal)} minder`))}.
+						Half sets komen van spieren die meehelpen.
+					</p>
+				{/if}
+			</div>
+		{/if}
+		<div class="kaart"><Volume gedaan={data.volume.gedaan} gepland={data.volume.gepland} tekort={data.volume.tekort} /></div>
 	</section>
 
 	<!-- 5: weekregel -->
