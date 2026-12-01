@@ -1,38 +1,15 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { opties, startApp } from './app.js';
 
 // Start de gebouwde app (npm run build) met een lege database en vraagt de belangrijkste routes op.
-const gebouwd = fs.existsSync('build/index.js');
-const POORT = 3900 + Math.floor(Math.random() * 100);
-const basis = `http://127.0.0.1:${POORT}`;
-let app, data;
+let app, basis;
 
 before(async () => {
-	if (!gebouwd) return;
-	data = fs.mkdtempSync(path.join(os.tmpdir(), 'fits-test-'));
-	app = spawn(process.execPath, ['build'], {
-		env: { ...process.env, PORT: String(POORT), HOST: '127.0.0.1', FITS_DATA: data },
-		stdio: 'inherit'
-	});
-	for (let i = 0; i < 100; i++) {
-		try {
-			if ((await fetch(`${basis}/health`)).ok) return;
-		} catch {}
-		await new Promise((r) => setTimeout(r, 100));
-	}
-	throw new Error('app start niet');
+	if (!opties.skip) ({ basis } = app = await startApp());
 });
 
-after(() => {
-	app?.kill();
-	if (data) fs.rmSync(data, { recursive: true, force: true });
-});
-
-const opties = { skip: !gebouwd && 'eerst npm run build' };
+after(() => app?.stop());
 
 test('/health en /gezond: 200 als app en database werken', opties, async () => {
 	for (const pad of ['/health', '/gezond']) {
