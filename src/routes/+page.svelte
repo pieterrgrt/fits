@@ -19,6 +19,11 @@
 	const geenCardio = $derived(isBeen(data.gisteren) || isBeen(data.morgen));
 	let opgeslagen = $state(false);
 
+	// Weinig tijd: kies bij de start een kortere versie (0 = alles).
+	let tijd = $state(0);
+	const kort = $derived(data.korter.find((k) => k.minuten === tijd));
+	const setsVan = (it) => (kort ? (kort.perItem[it.id] ?? 0) : (it.sets_tijdelijk ?? it.sets));
+
 	// Andere training vandaag: welke, en wat er met de rest van de week gebeurt.
 	const vanaf = $derived(wd - 1);
 	const gymKeuzes = $derived(data.weekschema.filter((d) => d.soort === 'gym' && d.id !== data.dag?.id));
@@ -83,7 +88,7 @@
 		<section class="kaart held-gym">
 			<div class="rij uiteen">
 				<div class="stapel krap">
-					<span class="label">{data.dag.items.length} oefeningen · ±{data.dag.items.reduce((a, i) => a + (i.sets_tijdelijk ?? i.sets), 0)} werksets{data.minuten ? ` · ±${data.minuten} min` : ''}</span>
+					<span class="label">{data.dag.items.filter((it) => setsVan(it) > 0).length} oefeningen · ±{data.dag.items.reduce((a, it) => a + setsVan(it), 0)} werksets{kort ? ` · binnen ${kort.minuten} min` : data.minuten ? ` · ±${data.minuten} min` : ''}</span>
 					{#if data.gedaanVandaag}<span class="chip volt"><Icoon naam="vink" grootte={14} /> Vandaag al gedaan</span>{/if}
 				</div>
 			</div>
@@ -95,15 +100,16 @@
 			{/if}
 			<ol class="lijst oefenlijst">
 				{#each data.dag.items as it, n}
-					<li>
+					{@const sets = setsVan(it)}
+					<li class:valt-weg={!sets}>
 						<span class="nr">{n + 1}</span>
 						<span class="stapel krap" style="gap: 2px">
 							<span class="naam">{it.wissel ? `Wisselslot${it.slug ? ' · ' + it.naam : ''}` : it.naam}</span>
-							<span class="klein gedempt">
-								{it.sets_tijdelijk ?? it.sets} × {it.reps_min}{it.reps_max !== it.reps_min ? '–' + it.reps_max : ''}{it.slug === 'plank' ? ' sec' : ''}
+							{#if !sets}<span class="klein gedempt">valt weg</span>{:else}<span class="klein gedempt">
+								{sets}{sets < (it.sets_tijdelijk ?? it.sets) ? ` (i.p.v. ${it.sets_tijdelijk ?? it.sets})` : ''} × {it.reps_min}{it.reps_max !== it.reps_min ? '–' + it.reps_max : ''}{it.slug === 'plank' ? ' sec' : ''}
 								{#if it.gewicht != null && it.gewicht !== 0}· {gewichtTekst(it)}{:else if it.gewicht == null && it.slug}· zoek gewicht{/if}
 								{#if it.sinds}· sinds {mooi(it.sinds)}{/if}
-							</span>
+							</span>{/if}
 						</span>
 						{#if it.advies.soort === 'zwaarder'}<span class="chip volt"><Icoon naam="omhoog" grootte={14} /> zwaarder</span>
 						{:else if it.advies.soort === 'vervang'}<span class="chip amber">vervangen?</span>
@@ -111,9 +117,20 @@
 					</li>
 				{/each}
 			</ol>
-			<form method="POST" action="?/start">
+			<form method="POST" action="?/start" class="stapel">
 				<input type="hidden" name="dag" value={data.dag.id} />
-				<button class="knop primair groot vol-breed">Start {data.dag.titel} <Icoon naam="pijl" /></button>
+				{#if data.korter.length}
+					<div class="tijden" role="radiogroup" aria-label="Hoeveel tijd heb je?">
+						<span class="klein rustig">Tijd</span>
+						<label class="chip" class:gekozen={tijd === 0}><input type="radio" name="minuten" value={0} bind:group={tijd} class="verborgen" />Alles · ±{data.minuten} min</label>
+						{#each data.korter as k}
+							<label class="chip" class:gekozen={tijd === k.minuten}><input type="radio" name="minuten" value={k.minuten} bind:group={tijd} class="verborgen" />{k.minuten} min</label>
+						{/each}
+					</div>
+					{#if kort}<p class="klein gedempt" style="margin:0">Fits schrapt de sets die het minst opleveren. De eerste oefeningen van je schema blijven het langst; het wisselslot gaat als eerste.</p>{/if}
+				{/if}
+				{#if form?.fout}<p class="melding amber" style="margin:0">{form.fout}</p>{/if}
+				<button class="knop primair groot vol-breed">Start {data.dag.titel}{kort ? ` · ${kort.minuten} min` : ''} <Icoon naam="pijl" /></button>
 			</form>
 			{#if data.dag.alternatief}<p class="klein gedempt" style="margin:0">{data.dag.alternatief}</p>{/if}
 		</section>
@@ -284,6 +301,12 @@
 	.oefenlijst li { display: grid; grid-template-columns: 1.75rem 1fr auto; gap: var(--r-3); align-items: center; }
 	.nr { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; color: var(--tekst-gedempt); font-size: var(--maat-l); }
 	.naam { font-weight: 650; }
+	.valt-weg { opacity: 0.45; }
+	.valt-weg .naam { text-decoration: line-through; }
+	.tijden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r-1); }
+	.tijden .chip { cursor: pointer; }
+	.tijden .chip.gekozen { background: var(--accent); color: var(--op-accent); }
+	.tijden .chip:focus-within { outline: 2px solid var(--accent); }
 	.pijler { display: flex; align-items: center; gap: var(--r-3); padding: var(--r-3); text-decoration: none; }
 	.pijler .waarde { font-size: var(--maat-l); }
 	@media (max-width: 30rem) { .pijler { flex-direction: column; align-items: flex-start; } }

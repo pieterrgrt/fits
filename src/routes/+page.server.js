@@ -80,6 +80,13 @@ export const load = ({ locals }) => {
 		herstel,
 		licht,
 		gedaanVandaag,
+		korter: !open && !gedaanVandaag && dagVanVandaag?.soort === 'gym'
+			? data.korterOpties(g.id, dagVanVandaag.id, d).map((k) => ({
+					minuten: k.minuten,
+					sets: k.sets,
+					perItem: Object.fromEntries(k.items.map((it) => [it.id, it.sets]))
+				}))
+			: [],
 		minuten: dagVanVandaag?.soort === 'gym' ? rondMinuten(duur(items.filter((it) => it.slug).map((it) => ({ ...it, sets: it.sets_tijdelijk ?? it.sets })))) : null,
 		combinaties: !open && !gedaanVandaag && dagVanVandaag?.soort === 'gym' ? combinaties(g, d) : []
 	};
@@ -96,6 +103,15 @@ export const actions = {
 		const f = await request.formData();
 		const open = data.openTraining(locals.gebruiker.id);
 		if (open) redirect(303, `/training/${open.id}`);
+		// Weinig tijd? Dan de kortere versie die je koos.
+		const minuten = Number(f.get('minuten'));
+		if (minuten) {
+			const d = vandaag();
+			const dagId = Number(f.get('dag'));
+			const k = data.korterOpties(locals.gebruiker.id, dagId, d).find((x) => x.minuten === minuten);
+			if (!k) return fail(400, { fout: `Een versie van ${minuten} minuten is er niet.` });
+			redirect(303, `/training/${data.startKorter(locals.gebruiker.id, dagId, k, d)}`);
+		}
 		const id = data.startTraining(locals.gebruiker.id, Number(f.get('dag')));
 		if (!id) return fail(400, { fout: 'Die dag bestaat niet.' });
 		redirect(303, `/training/${id}`);

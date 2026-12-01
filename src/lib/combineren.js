@@ -78,7 +78,7 @@ export function combineer({ vandaag, gemist, morgen = [], moe = [], maxMinuten =
 		const o = PER_SLUG[k.slug];
 		k.bijdrage = bijdrage(k.slug);
 		k.setMin = setMinuten(k.slug, k.reps_max);
-		k.factor = (SOORT[o.soort] ?? 1) * (k.bron === 'vandaag' ? VANDAAG : 1) * (k.wissel ? WISSEL : 1);
+		k.factor = (SOORT[o.soort] ?? 1) * (k.bron === 'vandaag' ? VANDAAG : 1) * (k.wissel ? WISSEL : 1) * (k.belang ?? 1);
 	}
 
 	// Per spiergroep: hooguit 10 sets, of zoveel als je schema van vandaag er zelf al heeft.
@@ -173,4 +173,25 @@ export function combineer({ vandaag, gemist, morgen = [], moe = [], maxMinuten =
 		],
 		overgeslagen
 	};
+}
+
+/* ---------- Korter: "ik heb maar 45 minuten" ---------- */
+
+/** Tijden die je bij de start kunt kiezen (alleen die korter zijn dan de hele training). */
+export const KORTER = [60, 45, 30];
+const EERST = 1; // de eerste oefening van je schema telt bij inkorten dubbel zo zwaar als de laatste
+
+/**
+ * Een kortere versie van één training: dezelfde afweging als bij combineren, zonder iets in te
+ * halen. Fits streept de sets weg die per minuut het minst opleveren tot de training in
+ * `maxMinuten` past. Je schema zet de belangrijkste oefeningen vooraan, dus die tellen zwaarder:
+ * zonder dat viel bij Legs B in 30 minuten de Roemeense deadlift weg en bleef de plank staan.
+ * Het wisselslot levert eerst in. De volgorde van je schema blijft. Geeft hetzelfde als combineer (items, minuten, sets, ingeleverd).
+ */
+export function inkorten({ items, maxMinuten }) {
+	const positie = new Map(items.map((it, i) => [it.id, it.positie ?? i]));
+	const volgorde = [...items].sort((a, b) => positie.get(a.id) - positie.get(b.id));
+	const belang = new Map(volgorde.map((it, i) => [it.id, 1 + EERST * (1 - i / Math.max(1, volgorde.length - 1))]));
+	const r = combineer({ vandaag: items.map((it) => ({ ...it, belang: belang.get(it.id) })), gemist: [], maxMinuten });
+	return { ...r, items: [...r.items].sort((a, b) => positie.get(a.id) - positie.get(b.id)) };
 }

@@ -2,9 +2,9 @@ import { een, alle, doe, transactie } from './db.js';
 import { oefening } from '#lib/oefeningen.js';
 import { advies, doelVandaag } from '#lib/progressie.js';
 import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
-import { combineer } from '#lib/combineren.js';
+import { combineer, inkorten, duur, rondMinuten, KORTER } from '#lib/combineren.js';
 import { groepenVan } from '#lib/volume.js';
-import { nogNietHersteld } from '#lib/groei.js';
+import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { ingehaald } from '#lib/weekplan.js';
 
 const leesItem = (x) => ({ ...x, opties: x.opties ? JSON.parse(x.opties) : [], wissel: !!x.wissel, per_stuk: !!x.per_stuk });
@@ -136,7 +136,46 @@ export function startCombinatie(gebruikerId, c, datum = nu()) {
 	});
 }
 
-/** De oefeningen van een gecombineerde training, met de dag waar ze vandaan komen. Leeg bij een gewone training. */
+/* ---------- Korter: "ik heb maar 45 minuten" ---------- */
+
+/**
+ * Kortere versies van een dag: [{ minuten (de gekozen tijd), items, sets, ingeleverd }] voor elke tijd uit KORTER die
+ * korter is dan de hele training. In een lichte week rekent het met de lichte sets.
+ */
+export function korterOpties(gebruikerId, dagId, datum = nu()) {
+	const d = dag(gebruikerId, dagId, { opId: true });
+	if (d?.soort !== 'gym') return [];
+	const licht = isLichteWeek(gebruikerId, datum);
+	const items = d.items.map((it) => {
+		const s = it.sets_tijdelijk ?? it.sets;
+		return { ...it, normaal: s, sets: licht ? lichteSets(s) : s };
+	});
+	const vol = rondMinuten(duur(items.filter((it) => it.slug)));
+	const normaal = new Map(items.map((it) => [it.id, it.normaal]));
+	return KORTER.filter((m) => m < vol)
+		.map((m) => ({ ...inkorten({ items, maxMinuten: m }), minuten: m }))
+		.filter((k) => k.ingeleverd.length && k.items.length)
+		.map((k) => ({ ...k, items: k.items.map((it) => ({ ...it, normaal: normaal.get(it.id) })) }));
+}
+
+/** Start de kortere versie: het plan per oefening gaat in trainingsitems, net als bij combineren. */
+export function startKorter(gebruikerId, dagId, k, datum = nu()) {
+	const d = dag(gebruikerId, dagId, { opId: true });
+	const licht = isLichteWeek(gebruikerId, datum) ? 1 : 0;
+	return transactie(() => {
+		const id = Number(
+			doe('INSERT INTO trainingen (gebruiker_id, dag_id, titel, datum, licht) VALUES (?, ?, ?, ?, ?)', gebruikerId, d.id, `${d.titel} · ${k.minuten} min`, datum, licht)
+				.lastInsertRowid
+		);
+		// De trainingspagina halveert in een lichte week zelf; sla dus het aantal op dat daar weer op uitkomt.
+		k.items.forEach((it, i) =>
+			doe('INSERT INTO trainingsitems (training_id, item_id, positie, sets) VALUES (?, ?, ?, ?)', id, it.id, i + 1, licht ? Math.min(it.normaal, it.sets * 2) : it.sets)
+		);
+		return id;
+	});
+}
+
+/** De oefeningen van een gecombineerde of kortere training, met de dag waar ze vandaan komen. Leeg bij een gewone training. */
 export const trainingsplan = (trainingId) =>
 	alle(
 		`SELECT ti.item_id, ti.sets, d.id AS dag_id, d.titel AS dag_titel FROM trainingsitems ti
