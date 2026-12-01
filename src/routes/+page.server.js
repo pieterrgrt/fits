@@ -5,7 +5,7 @@ import * as eten from '#lib/server/eten.js';
 import { doelenVan } from '#lib/server/etendoelen.js';
 import { vandaag, weekdag, plusDagen } from '#lib/datum.js';
 import { MANIEREN } from '#lib/weekplan.js';
-import { rondMinuten, duur } from '#lib/combineren.js';
+import { rondMinuten, duur, MAX_MINUTEN, MAX_SETS } from '#lib/combineren.js';
 import { oefening } from '#lib/oefeningen.js';
 import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { groepenVan, SPIERGROEPEN } from '#lib/volume.js';
@@ -31,9 +31,12 @@ function combinaties(g, d) {
 				datum,
 				minuten: rondMinuten(c.minuten),
 				sets: c.sets,
+				max: { minuten: MAX_MINUTEN, sets: MAX_SETS },
 				items: c.items.map((it) => ({ ...it, naam: naamVan(it.slug), uit: it.bron === 'inhaal' ? dag.titel : null })),
-				ingeleverd: c.ingeleverd.map((x) => ({ naam: naamVan(x.slug), van: x.van, naar: x.naar })),
-				overgeslagen: c.overgeslagen.map((x) => ({ naam: naamVan(x.slug), reden: REDEN[x.reden](x) }))
+				ingeleverd: c.ingeleverd.map((x) => ({ naam: naamVan(x.slug), van: x.van, naar: x.naar, slug: x.slug })),
+				overgeslagen: c.overgeslagen.map((x) => ({ naam: naamVan(x.slug), reden: REDEN[x.reden](x), kan: x.reden !== 'vandaag' })),
+				// Om zelf aan te passen: wat erin zit en wat je erbij kunt zetten.
+				opties: c.opties.map((x) => ({ ...x, naam: naamVan(x.slug), uit: x.bron === 'inhaal' ? dag.titel : null, reden: x.reden ? REDEN[x.reden](x) : null }))
 			};
 		})
 		.filter(Boolean);
@@ -126,9 +129,14 @@ export const actions = {
 		if (!keuze) return fail(400, { andersFout: 'Die dag bestaat niet.' });
 		if (f.get('manier') === 'combineer') {
 			// Gemiste dag inhalen: vandaag blijft, met het belangrijkste van die dag erbij.
+			// Met items erbij: zoals je het voorstel zelf aanpaste ("id:sets"). Zonder: het voorstel van Fits.
 			const gemist = data.gemisteDagen(g.id, d).some((x) => x.dag.id === keuze.id);
-			const c = gemist && data.combinatie(g.id, keuze.id, d);
-			if (!c?.ingehaald) return fail(400, { andersFout: `${keuze.titel} kun je vandaag niet combineren.` });
+			const eigen = f.getAll('item').map((x) => String(x).split(':').map(Number)).map(([id, sets]) => ({ id, sets }));
+			if (gemist && f.has('aangepast') && !eigen.length) return fail(400, { andersFout: 'Kies minstens één oefening.' });
+			const c = gemist && (eigen.length ? data.eigenCombinatie(g.id, keuze.id, eigen, d) : data.combinatie(g.id, keuze.id, d));
+			if (eigen.length && !c) return fail(400, { andersFout: 'Deze combinatie klopt niet meer. Herlaad de pagina en probeer opnieuw.' });
+			// Zelf alles van de gemiste dag weggeklikt? Dan is het gewoon een kortere training van vandaag.
+			if (!c || (!eigen.length && !c.ingehaald)) return fail(400, { andersFout: `${keuze.titel} kun je vandaag niet combineren.` });
 			redirect(303, `/training/${data.startCombinatie(g.id, c, d)}`);
 		}
 		const manier = MANIEREN[String(f.get('manier'))] ?? MANIEREN.alleen;

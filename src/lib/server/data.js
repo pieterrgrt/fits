@@ -2,7 +2,7 @@ import { een, alle, doe, transactie } from './db.js';
 import { oefening } from '#lib/oefeningen.js';
 import { advies, doelVandaag } from '#lib/progressie.js';
 import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
-import { combineer, inkorten, duur, rondMinuten, KORTER } from '#lib/combineren.js';
+import { combineer, pasAan, inkorten, duur, rondMinuten, KORTER } from '#lib/combineren.js';
 import { groepenVan } from '#lib/volume.js';
 import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { ingehaald } from '#lib/weekplan.js';
@@ -111,6 +111,8 @@ export function ingehaaldeDagen(gebruikerId, datum = nu()) {
 	return ingehaald(plan, gedaan);
 }
 
+/** Items van een dag met de sets die je nu zou doen (sets_tijdelijk verwerkt). */
+const effectief = (d) => d.items.map((it) => ({ ...it, sets: it.sets_tijdelijk ?? it.sets }));
 const groepenVanDag = (d) => [...new Set((d?.soort === 'gym' ? d.items : []).flatMap((it) => (it.slug ? groepenVan(it.slug) : [])))];
 
 /** Voorstel: de training van vandaag gecombineerd met (een deel van) een gemiste dag. Null als dat niet kan. */
@@ -118,17 +120,25 @@ export function combinatie(gebruikerId, gemistId, datum = nu()) {
 	const vandaag = dagOp(gebruikerId, datum);
 	const gemist = dag(gebruikerId, gemistId, { opId: true });
 	if (vandaag?.soort !== 'gym' || gemist?.soort !== 'gym' || gemist.id === vandaag.id) return null;
-	const effectief = (d) => d.items.map((it) => ({ ...it, sets: it.sets_tijdelijk ?? it.sets }));
 	const moe = nogNietHersteld(recenteSets(gebruikerId), groepenVanDag(gemist), groepenVan).map((h) => h.groep);
 	const morgen = groepenVanDag(dagOp(gebruikerId, plusDagen(datum, 1)));
 	return { vandaag, gemist, ...combineer({ vandaag: effectief(vandaag), gemist: effectief(gemist), morgen, moe }) };
+}
+
+/** Een combinatie zoals je hem zelf aanpaste: keuze [{ id, sets }]. Null als die niet klopt. */
+export function eigenCombinatie(gebruikerId, gemistId, keuze, datum = nu()) {
+	const vandaag = dagOp(gebruikerId, datum);
+	const gemist = dag(gebruikerId, gemistId, { opId: true });
+	if (vandaag?.soort !== 'gym' || gemist?.soort !== 'gym' || gemist.id === vandaag.id) return null;
+	const c = pasAan({ vandaag: effectief(vandaag), gemist: effectief(gemist), keuze });
+	return c && { vandaag, gemist, ...c };
 }
 
 export function startCombinatie(gebruikerId, c, datum = nu()) {
 	const licht = isLichteWeek(gebruikerId, datum) ? 1 : 0;
 	return transactie(() => {
 		const id = Number(
-			doe('INSERT INTO trainingen (gebruiker_id, dag_id, titel, datum, licht) VALUES (?, ?, ?, ?, ?)', gebruikerId, c.vandaag.id, `${c.vandaag.titel} + ${c.gemist.titel}`, datum, licht)
+			doe('INSERT INTO trainingen (gebruiker_id, dag_id, titel, datum, licht) VALUES (?, ?, ?, ?, ?)', gebruikerId, c.vandaag.id, c.ingehaald ? `${c.vandaag.titel} + ${c.gemist.titel}` : c.vandaag.titel, datum, licht)
 				.lastInsertRowid
 		);
 		c.items.forEach((it, i) => doe('INSERT INTO trainingsitems (training_id, item_id, positie, sets) VALUES (?, ?, ?, ?)', id, it.id, i + 1, it.sets));

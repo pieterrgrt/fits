@@ -6,6 +6,7 @@
 	import { DAGEN, DAGEN_KORT, mooi, weeknummer, weekdag, hoeLang, plusDagen } from '#lib/datum.js';
 	import { gewichtTekst, getal } from '#lib/gewicht.js';
 	import { MANIEREN } from '#lib/weekplan.js';
+	import { optellen, rondMinuten } from '#lib/trainingsduur.js';
 
 	let { data, form } = $props();
 
@@ -46,6 +47,34 @@
 		if ((manier === 'combineer' && !voorstel) || (manier === 'wissel' && !kanWissel)) manier = gekozen ? standaardManier(gekozen.id) : 'schuif';
 	});
 	const gemistOp = (c) => DAGEN[weekdag(c.datum) - 1];
+	// Combinatie zelf aanpassen: per gemiste dag welke oefeningen met hoeveel sets (id → sets, 0 = niet).
+	let eigen = $state({});
+	const keuzeSets = $derived(voorstel ? (eigen[voorstel.dagId] ?? Object.fromEntries(voorstel.opties.map((o) => [o.id, o.sets]))) : {});
+	const zet = (id, sets) => (eigen[voorstel.dagId] = { ...keuzeSets, [id]: sets });
+	const inCombi = $derived(voorstel ? voorstel.opties.filter((o) => keuzeSets[o.id] > 0).map((o) => ({ ...o, sets: keuzeSets[o.id] })) : []);
+	const erbij = $derived(voorstel ? voorstel.opties.filter((o) => !(keuzeSets[o.id] > 0)) : []);
+	const bewerkt = $derived(!!voorstel && voorstel.opties.some((o) => (keuzeSets[o.id] ?? 0) !== o.sets));
+	const combiSets = $derived(inCombi.reduce((a, o) => a + o.sets, 0));
+	const combiDuur = $derived(optellen(inCombi));
+	const metInhaal = $derived(inCombi.some((o) => o.bron === 'inhaal'));
+	const minderVandaag = $derived(
+		voorstel
+			? [
+					...voorstel.opties
+						.filter((o) => o.bron === 'vandaag' && (keuzeSets[o.id] ?? 0) < o.schema)
+						.map((o) => (keuzeSets[o.id] ? `${o.naam} ${o.schema} → ${keuzeSets[o.id]} sets` : `${o.naam} valt weg`)),
+					...voorstel.ingeleverd.filter((x) => !x.slug).map((x) => `${x.naam} valt weg`)
+				]
+			: []
+	);
+	const nietIngehaald = $derived(
+		voorstel
+			? [
+					...erbij.filter((o) => o.bron === 'inhaal').map((o) => `${o.naam} (${o.sets > 0 ? 'weggehaald' : o.reden})`),
+					...voorstel.overgeslagen.filter((x) => !x.kan).map((x) => `${x.naam} (${x.reden})`)
+				]
+			: []
+	);
 	const gevolg = $derived.by(() => {
 		if (!gekozen || !MANIEREN[manier]) return [];
 		const nieuw = MANIEREN[manier](planNu, vanaf, gekozen.id);
@@ -170,7 +199,7 @@
 				<fieldset class="manieren">
 					<legend class="label">En {data.dag?.soort === 'gym' ? data.dag.titel : 'de rest van de week'}?</legend>
 					{#if voorstel}
-						<label><input type="radio" name="manier" value="combineer" bind:group={manier} /> <span><strong>Combineren</strong> · {data.dag.titel} + het belangrijkste van {gekozen.titel}, ±{voorstel.minuten} min</span></label>
+						<label><input type="radio" name="manier" value="combineer" bind:group={manier} /> <span><strong>Combineren</strong> · {data.dag.titel} + het belangrijkste van {gekozen.titel}, ±{rondMinuten(combiDuur)} min</span></label>
 					{/if}
 					<label class:uit={!kanWissel}><input type="radio" name="manier" value="wissel" bind:group={manier} disabled={!kanWissel} /> <span><strong>Omwisselen</strong> · {kanWissel ? `${data.dag?.soort === 'gym' ? data.dag.titel : 'vandaag'} naar ${DAGEN[later(gekozen.id)]}` : 'kan niet, deze training was al eerder deze week'}</span></label>
 					<label><input type="radio" name="manier" value="schuif" bind:group={manier} /> <span><strong>Doorschuiven</strong> · alles één dag later</span></label>
@@ -178,28 +207,50 @@
 				</fieldset>
 				{#if manier === 'combineer' && voorstel}
 					<div class="stapel krap combi">
-						<span class="label">{voorstel.items.length} oefeningen · {voorstel.sets} werksets · ±{voorstel.minuten} min{data.minuten ? ` (normaal ±${data.minuten})` : ''}</span>
+						<input type="hidden" name="aangepast" value="1" />
+						<div class="rij uiteen">
+							<span class="label">{inCombi.length} oefeningen · {combiSets} werksets · ±{rondMinuten(combiDuur)} min{data.minuten ? ` (normaal ±${data.minuten})` : ''}</span>
+							{#if bewerkt}<button type="button" class="knop klein stil" onclick={() => delete eigen[voorstel.dagId]}>Voorstel terug</button>{/if}
+						</div>
 						<ol class="lijst">
-							{#each voorstel.items as it}
+							{#each inCombi as it (it.id)}
 								<li class="rij uiteen">
 									<span>{it.naam} <span class="gedempt">· {it.sets} sets{it.sets < it.schema ? ` (i.p.v. ${it.schema})` : ''}</span></span>
-									{#if it.uit}<span class="chip omlijnd">uit {it.uit}</span>{/if}
+									<span class="rij" style="gap: var(--r-1)">
+										{#if it.uit}<span class="chip omlijnd">uit {it.uit}</span>{/if}
+										<button type="button" class="knop stil vierkant klein" aria-label="{it.naam} weghalen" onclick={() => zet(it.id, 0)}><Icoon naam="kruis" grootte={16} /></button>
+									</span>
+									<input type="hidden" name="item" value="{it.id}:{it.sets}" />
 								</li>
+							{:else}
+								<li class="klein rustig">Nog geen oefeningen: zet er hieronder een bij.</li>
 							{/each}
 						</ol>
-						{#if voorstel.ingeleverd.length}
-							<p class="klein rustig" style="margin:0"><strong>Minder van {data.dag.titel}:</strong> {voorstel.ingeleverd.map((x) => (x.naar ? `${x.naam} ${x.van} → ${x.naar} sets` : `${x.naam} valt weg`)).join(' · ')}</p>
+						{#if erbij.length}
+							<div class="erbij">
+								{#each erbij as o (o.id)}
+									<button type="button" class="knop klein omlijnd" onclick={() => zet(o.id, o.max)}><Icoon naam="plus" grootte={14} /> {o.naam}</button>
+								{/each}
+							</div>
 						{/if}
-						{#if voorstel.overgeslagen.length}
-							<p class="klein rustig" style="margin:0"><strong>Niet ingehaald:</strong> {voorstel.overgeslagen.map((x) => `${x.naam} (${x.reden})`).join(' · ')}</p>
+						{#if combiDuur > voorstel.max.minuten || combiSets > voorstel.max.sets}
+							<p class="melding amber" style="margin:0">Meer dan {voorstel.max.minuten} minuten of {voorstel.max.sets} werksets: de laatste sets doe je meestal niet meer op je best.</p>
 						{/if}
-						<p class="klein gedempt" style="margin:0">Je haalt vooral in wat vandaag niet aan bod komt, met een set minder. Per spiergroep hooguit 10 sets en in totaal hooguit 90 minuten: daarna levert een set weinig meer op. De rest van de week blijft zoals hij is.</p>
+						{#if minderVandaag.length}
+							<p class="klein rustig" style="margin:0"><strong>Minder van {data.dag.titel}:</strong> {minderVandaag.join(' · ')}</p>
+						{/if}
+						{#if nietIngehaald.length}
+							<p class="klein rustig" style="margin:0"><strong>Niet ingehaald:</strong> {nietIngehaald.join(' · ')}</p>
+						{/if}
+						<p class="klein gedempt" style="margin:0">Je haalt vooral in wat vandaag niet aan bod komt, met een set minder. Per spiergroep hooguit 10 sets en in totaal hooguit 90 minuten: daarna levert een set weinig meer op. Klik een oefening weg of zet er een bij. De rest van de week blijft zoals hij is.</p>
 					</div>
 				{:else}
 					<p class="klein rustig" style="margin:0">{gevolg.length ? `Deze week: ${gevolg.join(' · ')}` : 'De rest van de week blijft zoals hij is.'}</p>
 				{/if}
 				{#if form?.andersFout}<p class="melding amber" style="margin:0">{form.andersFout}</p>{/if}
-				<button class="knop primair vol-breed">Start {manier === 'combineer' && voorstel ? `${data.dag.titel} + ${gekozen.titel}` : gekozen?.titel} <Icoon naam="pijl" /></button>
+				<button class="knop primair vol-breed" disabled={manier === 'combineer' && voorstel && !inCombi.length}>
+					Start {manier === 'combineer' && voorstel ? (metInhaal ? `${data.dag.titel} + ${gekozen.titel}` : data.dag.titel) : gekozen?.titel} <Icoon naam="pijl" />
+				</button>
 			</form>
 		</details>
 	{/if}
@@ -334,5 +385,6 @@
 	.manieren .uit { opacity: 0.5; }
 	.combi { padding: var(--r-3); border-radius: var(--hoek-m); background: var(--vlak-hoog); }
 	.combi .lijst li { padding: var(--r-1) 0; gap: var(--r-2); }
+	.combi .erbij { display: flex; flex-wrap: wrap; gap: var(--r-2); }
 	.manieren input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
 </style>

@@ -14,16 +14,19 @@
     iets op en kost hij wel herstel. Heeft je schema van vandaag er zelf al meer, dan blijft dat.
   - Hooguit 90 minuten en 30 werksets: daarna gaat de kwaliteit van je sets hard omlaag.
   - Spiergroepen die je morgen traint of die nog niet hersteld zijn, tellen voor inhalen maar half.
+
+  Het voorstel kun je daarna zelf aanpassen (oefening weg of erbij); pasAan controleert die keuze.
 */
 import { PER_SLUG } from './oefeningen.js';
 import { bijdrage } from './volume.js';
+import { OMSTELLEN, optellen, rondMinuten } from './trainingsduur.js';
+
+export { rondMinuten };
 
 export const MAX_MINUTEN = 90;
 export const MAX_SETS = 30;
 export const MAX_PER_GROEP = 10;
 const MIN_SETS = 2;
-const WARMUP = 5; // minuten
-const OMSTELLEN = 2; // minuten per oefening: apparaat, gewicht, eerste set inkomen
 const AFNAME = 0.1; // elke set van een spiergroep levert iets minder op dan de vorige
 const SOORT = { compound: 1.2, isolatie: 1, core: 0.8 };
 const VANDAAG = 1.1;
@@ -41,22 +44,40 @@ export function setMinuten(slug, repsMax = 12) {
 }
 
 /** Geschatte duur in minuten van een lijst [{ slug, sets, reps_max }], warming-up inbegrepen. */
-export const duur = (items) =>
-	WARMUP + items.filter((it) => it.sets > 0).reduce((a, it) => a + OMSTELLEN + it.sets * setMinuten(it.slug, it.reps_max), 0);
+export const duur = (items) => optellen(items.map((it) => ({ sets: it.sets, setMin: setMinuten(it.slug, it.reps_max) })));
 
-/** Afgerond op 5 minuten, voor op het scherm. */
-export const rondMinuten = (m) => Math.round(m / 5) * 5;
+/** Ingehaalde oefening: hooguit één set minder dan normaal, maar minstens 2. */
+const inhaalSets = (sets) => Math.max(Math.min(sets, MIN_SETS), sets - 1);
+
+/** Uitvoervolgorde: zware basisoefeningen eerst, dan isolatie, core als laatste; vandaag voor inhalen. */
+const RANG = { compound: 0, isolatie: 1, core: 2 };
+const volgorde = (a, b) =>
+	(RANG[PER_SLUG[a.slug].soort] ?? 1) - (RANG[PER_SLUG[b.slug].soort] ?? 1) ||
+	(a.bron === b.bron ? 0 : a.bron === 'vandaag' ? -1 : 1) ||
+	(a.positie ?? 0) - (b.positie ?? 0);
+
+/** Wat er van vandaag en de gemiste dag in een combinatie mag: geen dubbele oefening, alleen met gekozen oefening. */
+function toegestaan(vandaag, gemist) {
+	const slugsVandaag = new Set(vandaag.map((it) => it.slug).filter(Boolean));
+	const ok = (it) => it.slug && PER_SLUG[it.slug] && it.sets >= 1;
+	return [
+		...vandaag.filter(ok).map((it) => ({ ...it, bron: 'vandaag' })),
+		...gemist.filter((it) => ok(it) && !slugsVandaag.has(it.slug)).map((it) => ({ ...it, bron: 'inhaal' }))
+	];
+}
 
 /**
  * vandaag, gemist: items van die dagen [{ id, slug, sets, reps_max, wissel, positie }]
  *   (sets = wat je nu zou doen, dus al met sets_tijdelijk verwerkt)
  * morgen, moe: spiergroep-ids die je morgen traint of nog niet hersteld zijn
  *
- * Geeft { items, minuten, sets, ingehaald, ingeleverd, overgeslagen }:
+ * Geeft { items, minuten, sets, ingehaald, ingeleverd, overgeslagen, opties }:
  *   items:        [{ id, slug, sets, schema, bron: 'vandaag' | 'inhaal' }] in uitvoervolgorde
  *   ingeleverd:   oefeningen van vandaag met minder sets: [{ id, slug, van, naar }] (naar 0 = valt weg)
  *   overgeslagen: oefeningen van de gemiste dag die er niet in zitten: [{ id, slug, reden, groep? }]
  *                 reden: 'vandaag' (zit er al in) | 'wissel' | 'genoeg' (spiergroep vol) | 'tijd'
+ *   opties:       alles wat je er zelf bij kunt zetten of uit kunt halen, in uitvoervolgorde:
+ *                 [{ id, slug, sets (0 = niet in het voorstel), schema, max (sets als je hem toevoegt), setMin, bron, reden?, groep? }]
  */
 export function combineer({ vandaag, gemist, morgen = [], moe = [], maxMinuten = MAX_MINUTEN, maxSets = MAX_SETS }) {
 	const vermijd = new Set([...morgen, ...moe]);
@@ -72,7 +93,7 @@ export function combineer({ vandaag, gemist, morgen = [], moe = [], maxMinuten =
 		if (!it.slug || !PER_SLUG[it.slug] || it.sets < 1) continue;
 		if (slugsVandaag.has(it.slug)) overgeslagen.push({ id: it.id, slug: it.slug, reden: 'vandaag' });
 		else if (it.wissel) overgeslagen.push({ id: it.id, slug: it.slug, reden: 'wissel' });
-		else kandidaten.push({ ...it, bron: 'inhaal', max: Math.max(Math.min(it.sets, MIN_SETS), it.sets - 1) });
+		else kandidaten.push({ ...it, bron: 'inhaal', max: inhaalSets(it.sets) });
 	}
 	for (const k of kandidaten) {
 		const o = PER_SLUG[k.slug];
@@ -150,16 +171,27 @@ export function combineer({ vandaag, gemist, morgen = [], moe = [], maxMinuten =
 	for (const k of kandidaten.filter((k) => k.bron === 'inhaal' && k.n === 0))
 		overgeslagen.push({ id: k.id, slug: k.slug, ...(k.groep ? { reden: 'genoeg', groep: k.groep } : { reden: 'tijd' }) });
 
-	// Volgorde: zware basisoefeningen eerst, dan isolatie, core als laatste; vandaag voor inhalen.
-	const RANG = { compound: 0, isolatie: 1, core: 2 };
-	const gekozen = kandidaten
-		.filter((k) => k.n > 0)
-		.sort(
-			(a, b) =>
-				(RANG[PER_SLUG[a.slug].soort] ?? 1) - (RANG[PER_SLUG[b.slug].soort] ?? 1) ||
-				(a.bron === b.bron ? 0 : a.bron === 'vandaag' ? -1 : 1) ||
-				(a.positie ?? 0) - (b.positie ?? 0)
-		);
+	const gekozen = kandidaten.filter((k) => k.n > 0).sort(volgorde);
+
+	// Om zelf aan te passen: alles uit het voorstel en wat eruit viel, ook het wisselslot van de gemiste dag.
+	const waarom = new Map(overgeslagen.map((x) => [x.id, x]));
+	const opties = [
+		...kandidaten,
+		...toegestaan([], gemist)
+			.filter((it) => it.wissel && waarom.get(it.id)?.reden === 'wissel')
+			.map((it) => ({ ...it, n: 0, max: inhaalSets(it.sets), setMin: setMinuten(it.slug, it.reps_max) }))
+	]
+		.sort(volgorde)
+		.map((k) => ({
+			id: k.id,
+			slug: k.slug,
+			sets: k.n,
+			schema: k.sets,
+			max: k.max,
+			setMin: k.setMin,
+			bron: k.bron,
+			...(waarom.has(k.id) ? { reden: waarom.get(k.id).reden, groep: waarom.get(k.id).groep } : {})
+		}));
 
 	return {
 		items: gekozen.map((k) => ({ id: k.id, slug: k.slug, sets: k.n, schema: k.sets, bron: k.bron })),
@@ -171,7 +203,33 @@ export function combineer({ vandaag, gemist, morgen = [], moe = [], maxMinuten =
 			// Een wisselslot zonder gekozen apparaat: dat probeer je een andere keer.
 			...vandaag.filter((it) => it.wissel && !it.slug && it.sets > 0).map((it) => ({ id: it.id, slug: null, van: it.sets, naar: 0 }))
 		],
-		overgeslagen
+		overgeslagen,
+		opties
+	};
+}
+
+/**
+ * Je eigen aanpassing van een combinatie controleren. keuze: [{ id, sets }] uit vandaag en de gemiste dag;
+ * elke oefening hooguit één keer, met 1 tot zoveel sets als je schema er normaal heeft. Geen dubbele
+ * oefening (wat vandaag al heeft, haal je niet in). Grenzen voor tijd en spiergroepen gelden hier niet:
+ * die laat de pagina zien, maar het is jouw keuze.
+ * Geeft { items, minuten, sets, ingehaald } zoals combineer, of null als de keuze niet klopt.
+ */
+export function pasAan({ vandaag, gemist, keuze }) {
+	const mag = new Map(toegestaan(vandaag, gemist).map((it) => [it.id, it]));
+	const gekozen = new Map();
+	for (const { id, sets } of keuze) {
+		const it = mag.get(id);
+		if (!it || gekozen.has(id) || !Number.isInteger(sets) || sets < 1 || sets > it.sets) return null;
+		gekozen.set(id, { ...it, n: sets });
+	}
+	if (!gekozen.size) return null;
+	const items = [...gekozen.values()].sort(volgorde);
+	return {
+		items: items.map((k) => ({ id: k.id, slug: k.slug, sets: k.n, schema: k.sets, bron: k.bron })),
+		minuten: Math.round(duur(items.map((k) => ({ slug: k.slug, sets: k.n, reps_max: k.reps_max })))),
+		sets: items.reduce((a, k) => a + k.n, 0),
+		ingehaald: items.filter((k) => k.bron === 'inhaal').length
 	};
 }
 

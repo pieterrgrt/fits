@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { combineer, duur, MAX_MINUTEN, MAX_SETS, MAX_PER_GROEP } from '../src/lib/combineren.js';
+import { combineer, pasAan, duur, MAX_MINUTEN, MAX_SETS, MAX_PER_GROEP } from '../src/lib/combineren.js';
 import { START_DAGEN } from '../src/lib/server/startschema.js';
 import { bijdrage, groepenVan } from '../src/lib/volume.js';
 
@@ -82,4 +82,44 @@ test('wisselslot zonder keuze vandaag valt weg en staat bij ingeleverd', () => {
 	const r = combineer({ vandaag, gemist: items('push-a', 200) });
 	assert.ok(!r.items.some((x) => x.id === 199));
 	assert.ok(r.ingeleverd.some((x) => x.id === 199 && x.naar === 0));
+});
+
+test('opties: alles uit het voorstel en wat eruit viel, zonder dubbele oefening', () => {
+	const r = combineer({ vandaag: items('pull-a', 100), gemist: items('push-a', 200) });
+	for (const it of r.items) assert.equal(r.opties.find((o) => o.id === it.id)?.sets, it.sets, it.slug);
+	// Wat wegviel staat er met 0 sets in, zodat je het er weer bij kunt zetten.
+	for (const x of r.overgeslagen.filter((x) => x.reden !== 'vandaag')) assert.equal(r.opties.find((o) => o.id === x.id)?.sets, 0, x.slug);
+	assert.ok(r.opties.some((o) => o.slug === 'assisted-dip' && o.reden === 'wissel'), 'wisselslot gemiste dag kun je erbij zetten');
+	const slugs = r.opties.map((o) => o.slug);
+	assert.equal(new Set(slugs).size, slugs.length);
+	for (const o of r.opties) assert.ok(o.max >= 1 && o.max <= o.schema && o.setMin > 0, o.slug);
+});
+
+test('pasAan: oefening weg en erbij', () => {
+	const vandaag = items('pull-a', 100);
+	const gemist = items('push-a', 200);
+	const r = combineer({ vandaag, gemist });
+	const weg = r.items.find((x) => x.bron === 'inhaal');
+	const erbij = r.opties.find((o) => o.sets === 0 && o.bron === 'inhaal');
+	const keuze = [...r.items.filter((x) => x.id !== weg.id).map(({ id, sets }) => ({ id, sets })), { id: erbij.id, sets: erbij.max }];
+	const a = pasAan({ vandaag, gemist, keuze });
+	assert.ok(!a.items.some((x) => x.id === weg.id));
+	assert.equal(a.items.find((x) => x.id === erbij.id)?.sets, erbij.max);
+	assert.equal(a.sets, keuze.reduce((s, x) => s + x.sets, 0));
+	// Zelfde volgorde-regels als het voorstel: basisoefeningen eerst.
+	assert.equal(a.items[0].slug, 'chest-supported-row');
+});
+
+test('pasAan: weigert wat niet klopt', () => {
+	const vandaag = items('push-b', 100);
+	const gemist = items('push-a', 200);
+	const dubbel = gemist.find((x) => x.slug === 'lateral-raise');
+	assert.equal(pasAan({ vandaag, gemist, keuze: [{ id: dubbel.id, sets: 2 }] }), null, 'zit al in vandaag');
+	assert.equal(pasAan({ vandaag, gemist, keuze: [{ id: 999, sets: 2 }] }), null, 'onbekend item');
+	assert.equal(pasAan({ vandaag, gemist, keuze: [{ id: 100, sets: 0 }] }), null, '0 sets');
+	assert.equal(pasAan({ vandaag, gemist, keuze: [{ id: 100, sets: vandaag[0].sets + 1 }] }), null, 'meer dan schema');
+	assert.equal(pasAan({ vandaag, gemist, keuze: [{ id: 100, sets: 2 }, { id: 100, sets: 2 }] }), null, 'twee keer');
+	assert.equal(pasAan({ vandaag, gemist, keuze: [] }), null, 'leeg');
+	// Alleen vandaag, niets ingehaald: mag, het is dan een kortere training.
+	assert.equal(pasAan({ vandaag, gemist, keuze: [{ id: 100, sets: 2 }] }).ingehaald, 0);
 });
