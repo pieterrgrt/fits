@@ -5,6 +5,7 @@ import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
 import { combineer } from '#lib/combineren.js';
 import { groepenVan } from '#lib/volume.js';
 import { nogNietHersteld } from '#lib/groei.js';
+import { ingehaald } from '#lib/weekplan.js';
 
 const leesItem = (x) => ({ ...x, opties: x.opties ? JSON.parse(x.opties) : [], wissel: !!x.wissel, per_stuk: !!x.per_stuk });
 const leesDag = (d) => ({ ...d, warmup: d.warmup ? JSON.parse(d.warmup) : null });
@@ -95,6 +96,19 @@ export function gemisteDagen(gebruikerId, datum = nu()) {
 				![...gedaan, ...ingehaald].some((t) => t.dag_id === dg.id && t.datum >= d)
 		)
 		.reverse();
+}
+
+/** Gemiste gymdagen deze week die je later toch deed of inhaalde: { gemiste datum: datum waarop ingehaald } */
+export function ingehaaldeDagen(gebruikerId, datum = nu()) {
+	const plan = weekplan(gebruikerId, datum);
+	const [ma, zo] = [plan[0].datum, plan[6].datum];
+	const gedaan = alle(
+		`SELECT datum, dag_id FROM trainingen WHERE gebruiker_id = ? AND eind IS NOT NULL AND datum BETWEEN ? AND ?
+		 UNION SELECT t.datum, i.dag_id FROM trainingsitems ti JOIN trainingen t ON t.id = ti.training_id JOIN items i ON i.id = ti.item_id
+		 WHERE t.gebruiker_id = ? AND t.eind IS NOT NULL AND t.datum BETWEEN ? AND ?`,
+		gebruikerId, ma, zo, gebruikerId, ma, zo
+	);
+	return ingehaald(plan, gedaan);
 }
 
 const groepenVanDag = (d) => [...new Set((d?.soort === 'gym' ? d.items : []).flatMap((it) => (it.slug ? groepenVan(it.slug) : [])))];

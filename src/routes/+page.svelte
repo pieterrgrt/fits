@@ -217,10 +217,19 @@
 		{#each data.weekplan.filter((x) => x.dag) as { datum, dag: d, gewisseld }}
 			{@const gedaan = data.week.trainingen.some((t) => t.datum === datum)}
 			{@const run = data.week.activiteiten.some((a) => a.datum === datum)}
-			<a href="/schema/{d.weekdag}" class="dagje" class:vandaag={datum === data.datum} class:gedaan class:gewisseld title={gewisseld ? 'Deze week verschoven' : undefined}>
+			{@const inhaal = !gedaan && data.ingehaald[datum]}
+			<a
+				href="/schema/{d.weekdag}"
+				class="dagje"
+				class:vandaag={datum === data.datum}
+				class:gedaan
+				class:ingehaald={!!inhaal}
+				class:gewisseld
+				title={inhaal ? `${d.titel} ingehaald op ${DAGEN[weekdag(inhaal) - 1]}` : gewisseld ? 'Deze week verschoven' : undefined}
+			>
 				<span class="label">{DAGEN_KORT[weekdag(datum) - 1]}</span>
-				<span class="bol">{#if gedaan}<Icoon naam="vink" grootte={16} />{:else}{d.soort === 'rust' ? '·' : d.titel.split(' ')[1] ?? d.titel[0]}{/if}</span>
-				<span class="soort">{d.soort === 'rust' ? 'rust' : d.titel.split(' ')[0].toLowerCase()}</span>
+				<span class="bol">{#if gedaan}<Icoon naam="vink" grootte={16} />{:else if inhaal}{:else}{d.soort === 'rust' ? '·' : d.titel.split(' ')[1] ?? d.titel[0]}{/if}</span>
+				<span class="soort">{inhaal ? 'ingehaald' : d.soort === 'rust' ? 'rust' : d.titel.split(' ')[0].toLowerCase()}</span>
 				{#if run}<span class="stip" style="color: var(--koraal)"></span>{/if}
 			</a>
 		{/each}
@@ -291,6 +300,9 @@
 	.soort { font-size: 0.625rem; color: var(--tekst-gedempt); font-weight: 600; }
 	.gedaan .bol { background: var(--accent); color: var(--op-accent); }
 	.gewisseld .bol { box-shadow: inset 0 0 0 2px var(--accent); }
+	/* Gemist, maar later deze week ingehaald: half gevuld. */
+	.ingehaald .bol { background: linear-gradient(to top, var(--accent) 50%, var(--vlak-hoog) 50%); box-shadow: inset 0 0 0 2px var(--accent); }
+	.ingehaald .soort { color: var(--accent-tekst); }
 	.anders summary { cursor: pointer; list-style: none; }
 	.anders summary::-webkit-details-marker { display: none; }
 	.anders[open] summary { margin-bottom: var(--r-3); }

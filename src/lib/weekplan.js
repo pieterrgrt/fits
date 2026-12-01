@@ -33,3 +33,21 @@ export function doorschuiven(plan, vanaf, dagId) {
 }
 
 export const MANIEREN = { alleen: alleenVandaag, wissel: omwisselen, schuif: doorschuiven };
+
+/**
+ * Gymdagen die je op hun eigen datum miste, maar later deze week toch deed of inhaalde (combineren).
+ * plan: [{ datum, dag }] (ma … zo); gedaan: [{ datum, dag_id }] van afgeronde trainingen én van de
+ * dagen waar hun oefeningen vandaan kwamen. Geeft { gemiste datum: datum waarop ingehaald }.
+ */
+export function ingehaald(plan, gedaan) {
+	const uit = {};
+	for (const { datum, dag } of plan) {
+		if (dag?.soort !== 'gym' || gedaan.some((t) => t.datum === datum)) continue;
+		const op = gedaan
+			.filter((t) => t.dag_id === dag.id && t.datum > datum)
+			.map((t) => t.datum)
+			.sort()[0];
+		if (op) uit[datum] = op;
+	}
+	return uit;
+}

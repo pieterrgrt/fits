@@ -68,6 +68,7 @@ export const load = ({ locals }) => {
 		gisteren: data.dagOp(g.id, plusDagen(d, -1)),
 		morgen: data.dagOp(g.id, plusDagen(d, 1)),
 		weekplan: data.weekplan(g.id, d),
+		ingehaald: data.ingehaaldeDagen(g.id, d),
 		week,
 		weekschema: alleDagen.map(({ id, weekdag, titel, soort, code }) => ({ id, weekdag, titel, soort, code })),
 		open,
