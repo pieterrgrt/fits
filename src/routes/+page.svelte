@@ -83,7 +83,7 @@
 		<section class="kaart held-gym">
 			<div class="rij uiteen">
 				<div class="stapel krap">
-					<span class="label">{data.dag.items.length} oefeningen · ±{data.dag.items.reduce((a, i) => a + (i.sets_tijdelijk ?? i.sets), 0)} werksets · 55–65 min</span>
+					<span class="label">{data.dag.items.length} oefeningen · ±{data.dag.items.reduce((a, i) => a + (i.sets_tijdelijk ?? i.sets), 0)} werksets{data.minuten ? ` · ±${data.minuten} min` : ''}</span>
 					{#if data.gedaanVandaag}<span class="chip volt"><Icoon naam="vink" grootte={14} /> Vandaag al gedaan</span>{/if}
 				</div>
 			</div>
