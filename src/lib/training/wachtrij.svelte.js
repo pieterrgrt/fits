@@ -73,9 +73,11 @@ class Wachtrij {
 					break; // nog geen verbinding: later opnieuw
 				}
 				const r = await antwoord.json().catch(() => ({}));
-				if (!r.type) {
-					// Geen antwoord van Fits zelf (inlogpagina, wifi-portaal van de sportschool): bewaren en later opnieuw.
-					this.fout = antwoord.redirected ? 'Log opnieuw in; daarna gaan je sets vanzelf naar de server.' : '';
+				// Sessie verlopen: Fits antwoordt { type: 'redirect', location: '/inloggen?…' } (zie tests/training.test.js).
+				const uitgelogd = r.type === 'redirect' && String(r.location ?? '').startsWith('/inloggen');
+				if (!r.type || uitgelogd) {
+					// Uitgelogd, of geen antwoord van Fits zelf (wifi-portaal van de sportschool): bewaren en later opnieuw.
+					this.fout = uitgelogd || antwoord.redirected ? 'Log opnieuw in; daarna gaan je sets vanzelf naar de server.' : '';
 					break;
 				}
 				if (antwoord.ok && r.type === 'success') iets = true;
