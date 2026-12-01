@@ -34,7 +34,7 @@
 	$effect(() => {
 		if (form?.andersFout) andersOpen = true;
 	});
-	// Gemiste dag deze week? Dan staat die voorop, om te combineren met vandaag.
+	// Gemiste dag (deze week, of vlak ervoor over het weekend heen)? Dan staat die voorop, om te combineren met vandaag.
 	const combi = (id) => data.combinaties.find((c) => c.dagId === id);
 	const gekozen = $derived(gymKeuzes.find((d) => d.id === keuze) ?? gymKeuzes.find((d) => combi(d.id)) ?? gymKeuzes[0]);
 	const planNu = $derived(data.weekplan.map((x) => x.dag?.id ?? null));

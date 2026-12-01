@@ -18,7 +18,7 @@ const REDEN = {
 	tijd: () => 'past niet meer'
 };
 
-/** Voorstellen om een gemiste dag deze week in te halen bij de training van vandaag. */
+/** Voorstellen om een gemiste dag (ook van vorig weekend) in te halen bij de training van vandaag. */
 function combinaties(g, d) {
 	return data
 		.gemisteDagen(g.id, d)

@@ -3,6 +3,7 @@ import { oefening } from '#lib/oefeningen.js';
 import { advies, doelVandaag } from '#lib/progressie.js';
 import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
 import { combineer, pasAan, inkorten, duur, rondMinuten, KORTER } from '#lib/combineren.js';
+import { gemisteDagen as gemist } from '#lib/gemist.js';
 import { groepenVan, weekTekort } from '#lib/volume.js';
 import { nogNietHersteld, lichteSets } from '#lib/groei.js';
 import { ingehaald } from '#lib/weekplan.js';
@@ -71,31 +72,18 @@ export function herstelWeekplan(gebruikerId, datum = nu()) {
 
 /* ---------- Gemiste training inhalen: combineren met vandaag ---------- */
 
-/**
- * Gymdagen eerder deze week die je miste: geen training op die datum, en die dag ook daarna niet
- * gedaan, ingehaald of later deze week nog gepland. Meest recente eerst: [{ datum, dag }]
- */
+/** Gemiste gymdagen die je vandaag nog kunt inhalen, ook over het weekend heen (zie #lib/gemist.js). Meest recente eerst: [{ datum, dag }] */
 export function gemisteDagen(gebruikerId, datum = nu()) {
-	const plan = weekplan(gebruikerId, datum);
-	const vanaf = weekdag(datum) - 1;
-	const ma = plan[0].datum;
-	const gedaan = alle('SELECT datum, dag_id FROM trainingen WHERE gebruiker_id = ? AND datum BETWEEN ? AND ?', gebruikerId, ma, datum);
+	const vorige = plusDagen(maandag(datum), -7);
+	const plan = [...weekplan(gebruikerId, vorige), ...weekplan(gebruikerId, datum)];
+	const trainingen = alle('SELECT datum, dag_id FROM trainingen WHERE gebruiker_id = ? AND datum BETWEEN ? AND ?', gebruikerId, vorige, datum);
 	const ingehaald = alle(
 		`SELECT t.datum, i.dag_id FROM trainingsitems ti JOIN trainingen t ON t.id = ti.training_id JOIN items i ON i.id = ti.item_id
 		 WHERE t.gebruiker_id = ? AND t.datum BETWEEN ? AND ?`,
-		gebruikerId, ma, datum
+		gebruikerId, vorige, datum
 	);
-	const nogGepland = new Set(plan.slice(vanaf).map((x) => x.dag?.id));
-	return plan
-		.slice(0, vanaf)
-		.filter(
-			({ datum: d, dag: dg }) =>
-				dg?.soort === 'gym' &&
-				!nogGepland.has(dg.id) &&
-				!gedaan.some((t) => t.datum === d) &&
-				![...gedaan, ...ingehaald].some((t) => t.dag_id === dg.id && t.datum >= d)
-		)
-		.reverse();
+	const morgen = dagOp(gebruikerId, plusDagen(datum, 1))?.id ?? null;
+	return gemist({ plan, vandaag: datum, trainingen, ingehaald, morgen });
 }
 
 /** Gemiste gymdagen deze week die je later toch deed of inhaalde: { gemiste datum: datum waarop ingehaald } */
