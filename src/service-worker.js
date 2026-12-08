@@ -76,3 +76,39 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('message', (e) => {
 	if (e.data === 'uitgelogd') e.waitUntil(caches.delete(PAGINAS));
 });
+
+// Meldingen (webpush): de server stuurt er een als je rust erop zit (src/lib/server/meldingen.js).
+self.addEventListener('push', (e) => {
+	let m = {};
+	try {
+		m = e.data?.json() ?? {};
+	} catch {}
+	e.waitUntil(
+		self.registration.showNotification(m.titel ?? 'Fits', {
+			body: m.tekst ?? '',
+			tag: m.tag ?? 'fits',
+			renotify: true,
+			icon: '/merk/icoon-192.png',
+			badge: '/merk/icoon-192.png',
+			data: { pad: m.pad ?? '/' }
+		})
+	);
+});
+
+// Tik op de melding: open Fits op de pagina van je training (of haal een open venster naar voren).
+self.addEventListener('notificationclick', (e) => {
+	e.notification.close();
+	const doel = new URL(e.notification.data?.pad ?? '/', self.registration.scope).href;
+	e.waitUntil(
+		(async () => {
+			const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			const venster = open.find((c) => c.url === doel) ?? open[0];
+			if (venster) {
+				await venster.focus();
+				if (venster.url !== doel) await venster.navigate(doel).catch(() => {});
+				return;
+			}
+			await self.clients.openWindow(doel);
+		})()
+	);
+});

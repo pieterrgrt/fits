@@ -379,6 +379,26 @@ const MIGRATIES = [
 		sets INTEGER NOT NULL,
 		PRIMARY KEY (training_id, item_id)
 	);
+	`,
+	// 9: meldingen op je telefoon als de rust erop zit (webpush). Alleen toevoegend.
+	`
+	CREATE TABLE pushsleutels (
+		id INTEGER PRIMARY KEY CHECK (id = 1),       -- één sleutelpaar (VAPID) voor de hele app
+		publiek TEXT NOT NULL,
+		prive TEXT NOT NULL
+	);
+	CREATE TABLE pushabonnementen (
+		endpoint TEXT PRIMARY KEY,
+		gebruiker_id INTEGER NOT NULL REFERENCES gebruikers(id) ON DELETE CASCADE,
+		p256dh TEXT NOT NULL,
+		auth TEXT NOT NULL,
+		gemaakt TEXT NOT NULL DEFAULT (datetime('now'))
+	);
+	CREATE TABLE rustmeldingen (
+		gebruiker_id INTEGER PRIMARY KEY REFERENCES gebruikers(id) ON DELETE CASCADE,
+		einde INTEGER NOT NULL,                      -- ms sinds 1970, servertijd
+		pad TEXT NOT NULL                            -- pagina die opent als je op de melding tikt
+	);
 	`
 ];
 

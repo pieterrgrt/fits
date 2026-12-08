@@ -2,6 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Icoon from '#lib/Icoon.svelte';
+	import { onMount } from 'svelte';
+	import { status, zetAan, zetUit, testMelding } from '#lib/meldingen.js';
 
 	let { data, form } = $props();
 	const bewaar = () => async ({ update }) => update({ reset: false });
@@ -10,6 +12,26 @@
 		const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac OS/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Apparaat';
 		const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '';
 		return `${os}${browser ? ' · ' + browser : ''}`;
+	};
+	let meldingen = $state('laden');
+	let bezig = $state(false);
+	let meldingFout = $state('');
+	let getest = $state('');
+	onMount(async () => (meldingen = await status().catch(() => 'niet')));
+	const wissel = async (fn) => {
+		bezig = true;
+		meldingFout = '';
+		getest = '';
+		try {
+			meldingen = await fn();
+		} catch {
+			meldingFout = 'Dat lukte niet. Heb je verbinding?';
+		}
+		bezig = false;
+	};
+	const test = async () => {
+		getest = '';
+		getest = (await testMelding().catch(() => false)) ? 'Verstuurd.' : 'Versturen lukte niet.';
 	};
 	const MELDING = { geweigerd: 'Je hebt Strava geen toestemming gegeven.', fout: 'Koppelen met Strava lukte niet. Probeer het opnieuw.' };
 </script>
@@ -53,6 +75,27 @@
 				</li>
 			{/each}
 		</ul>
+	</section>
+
+	<section class="kaart stapel">
+		<h3>Meldingen</h3>
+		{#if meldingen === 'niet'}
+			<p class="klein rustig" style="margin:0">Kan hier niet. Op de iPhone: open Fits in Safari, Deel → Zet op beginscherm, en open Fits daarna vanaf je beginscherm.</p>
+		{:else if meldingen === 'geweigerd'}
+			<p class="klein rustig" style="margin:0">Meldingen zijn geweigerd. Zet ze aan in Instellingen → Meldingen → Fits.</p>
+		{:else if meldingen !== 'laden'}
+			<p class="klein rustig" style="margin:0">Een melding als je rust erop zit, ook als Fits op de achtergrond staat of je scherm uit is. Werkt alleen met bereik.</p>
+			<div class="rij">
+				{#if meldingen === 'aan'}
+					<button class="knop klein omlijnd" disabled={bezig} onclick={() => wissel(zetUit)}>Uitzetten</button>
+					<button class="knop klein stil" onclick={test}>Testmelding</button>
+				{:else}
+					<button class="knop klein omlijnd" disabled={bezig} onclick={() => wissel(zetAan)}>Aanzetten</button>
+				{/if}
+			</div>
+			{#if getest}<p class="klein gedempt" style="margin:0">{getest}</p>{/if}
+		{/if}
+		{#if meldingFout}<p class="melding fout">{meldingFout}</p>{/if}
 	</section>
 
 	{#if data.strava.aan}
