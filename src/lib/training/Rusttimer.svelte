@@ -2,8 +2,10 @@
 	// Rusttimer onderin beeld. Start na elke gelogde set; trilt en piept als de rust erop zit.
 	// De tijd telt vanaf de klok, niet per tik: zet je de app even weg of gaat je scherm uit, dan klopt hij
 	// als je terugkomt. Hij overleeft ook herladen (bewaard op de telefoon).
+	// Staan meldingen aan (Account), dan krijg je ook een melding als de app op de achtergrond is.
 	import { onMount } from 'svelte';
 	import Icoon from '#lib/Icoon.svelte';
+	import { rustMelding, stopRustMelding } from '#lib/meldingen.js';
 
 	let { seconden = $bindable(0), totaal = 90, bereik = '', onklaar } = $props();
 	let einde = $state(0);
@@ -17,6 +19,7 @@
 		einde = Date.now() + s * 1000;
 		bewaar();
 		loop();
+		rustMelding(s);
 	}
 	function loop() {
 		tik();
@@ -77,12 +80,14 @@
 		bewaar();
 		over = 0;
 		seconden = 0;
+		stopRustMelding();
 	};
 	const erbij = (s) => {
 		einde += s * 1000;
 		totaal += s;
 		bewaar();
 		tik();
+		rustMelding((einde - Date.now()) / 1000);
 	};
 	const mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 </script>

@@ -1,5 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import { COOKIE, leesSessie } from '#lib/server/auth.js';
+import { hervat } from '#lib/server/meldingen.js';
+
+// Bij het starten: rusttimers die nog liepen weer inplannen (meldingen op je telefoon).
+export const init = () => hervat();
 
 // Pagina's die je zonder in te loggen mag zien.
 // /api/… regelt zelf de toegang (met een persoonlijke sleutel).
