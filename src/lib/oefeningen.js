@@ -38,8 +38,8 @@ export const RUST = { compound: [90, 120], isolatie: [60, 60], core: [45, 60], '
 export const STAPPEN = {
 	machine: { kg: 2.5, tekst: '+2,5–5 kg' },
 	stang: { kg: 2.5, tekst: '+2,5 kg (2× 1,25)' },
-	dumbbell: { kg: 1, tekst: '+1–2 kg per stuk' },
-	raise: { kg: 1, tekst: '+1 kg, hooguit één keer per maand' },
+	dumbbell: { kg: 2.5, tekst: 'volgende dumbbell (+2,5 kg per stuk)' },
+	raise: { kg: 1, tekst: '+1 kg (dumbbells: +2,5), hooguit één keer per maand' },
 	lichaam: { kg: 0, tekst: 'meer reps, dan minder hulp of extra gewicht' },
 	tijd: { kg: 0, tekst: '+5–10 sec' }
 };
@@ -809,7 +809,7 @@ export const OEFENINGEN = [
 			'Pinken iets hoger dan duimen, alsof je een kan leeggiet.',
 			'Laat in 2 seconden zakken. Niet laten vallen.'
 		],
-		tips: ['Liever licht en strak dan zwaar en zwaaiend.', 'Zwaarder gaan: +1 kg, hooguit één keer per maand.'],
+		tips: ['Liever licht en strak dan zwaar en zwaaiend.', 'Zwaarder gaan: de volgende dumbbell (+2,5 kg), hooguit één keer per maand.'],
 		fouten: ['Shruggen: je schouders kruipen naar je oren. Dan is het gewicht te zwaar.', 'Zwaaien met je bovenlichaam.'],
 		anim: A.lateralRaise
 	}),

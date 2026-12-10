@@ -24,8 +24,8 @@
 		</ol>
 		<div class="tabel">
 			<div><span class="label">Machines</span><strong>+2,5–5 kg</strong></div>
-			<div><span class="label">Dumbbells</span><strong>+1–2 kg per stuk</strong></div>
-			<div><span class="label">Raises en shoulder press</span><strong>+1 kg per maand</strong></div>
+			<div><span class="label">Dumbbells</span><strong>+2,5 kg per stuk (15 → 17,5)</strong></div>
+			<div><span class="label">Raises en shoulder press</span><strong>één stap per maand</strong></div>
 		</div>
 	</section>
 

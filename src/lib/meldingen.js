@@ -3,7 +3,7 @@
 const SLEUTEL = 'fits-meldingen';
 
 export const ondersteund = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const staatAan = () => {
+export const staatAan = () => {
 	try {
 		return localStorage.getItem(SLEUTEL) === 'aan' && Notification.permission === 'granted';
 	} catch {
