@@ -12,18 +12,22 @@ import { getal } from './gewicht.js';
 
 const STAGNATIE_DAGEN = 28;
 
+// Dumbbells in de gym: alleen per 2,5 kg (…, 15, 17,5, 20). Zwaarder = het volgende bestaande gewicht.
+export const DUMBBELL_STAP = 2.5;
+const volgendeDumbbell = (g) => (Math.floor(g / DUMBBELL_STAP + 1e-9) + 1) * DUMBBELL_STAP;
+
 /** Het volgende gewicht volgens de stappen uit het schema. */
 export function volgendGewicht(item, oef) {
 	const g = item.gewicht;
 	if (g == null) return null;
 	if (item.eenheid === 'lbs') return g + 10;
+	const metDumbbells = item.per_stuk || oef?.stap === 'dumbbell' || /dumbbell/i.test(oef?.apparaat ?? '');
+	if (metDumbbells && oef?.stap !== 'lichaam' && oef?.stap !== 'tijd') return volgendeDumbbell(g);
 	switch (oef?.stap) {
 		case 'stang':
 			return g + 2.5;
-		case 'dumbbell':
-			return g + (g < 12 ? 1 : 2);
 		case 'raise':
-			return g + 1;
+			return g + 1; // stang of kabel; met dumbbells: zie hierboven
 		case 'lichaam':
 			return g < 0 ? Math.min(0, g + 5) : null; // minder hulp; zonder hulp: meer reps
 		case 'tijd':
@@ -89,7 +93,7 @@ export function advies(item, oef, sessies, vandaag) {
 
 		if (oef?.stap === 'raise' && item.sinds && dagenTussen(item.sinds, vandaag) < 28) {
 			const vanaf = plusDagen(item.sinds, 28);
-			return { soort: 'wacht', tekst: `Bovenkant gehaald. Deze gaat hooguit +1 kg per maand: zwaarder vanaf ${mooi(vanaf)}.`, vanaf };
+			return { soort: 'wacht', tekst: `Bovenkant gehaald. Deze gaat hooguit één stap per maand: zwaarder vanaf ${mooi(vanaf)}.`, vanaf };
 		}
 		const nieuw = volgendGewicht(item, oef);
 		if (nieuw == null)

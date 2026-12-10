@@ -31,13 +31,13 @@ test('isolatie: laatste set tot falen mag', () => {
 	assert.equal(a.nieuw, 37.5);
 });
 
-test('raises: hooguit +1 kg per maand', () => {
+test('raises: hooguit één stap per maand', () => {
 	const it = item({ gewicht: 6, per_stuk: 1, sets: 3, reps_min: 12, reps_max: 15, sinds: '2026-10-10' });
 	const a = advies(it, raise, [s('2026-10-20', [15, 15, 15], 6)], '2026-10-25');
 	assert.equal(a.soort, 'wacht');
 	const b = advies({ ...it, sinds: '2026-09-01' }, raise, [s('2026-10-20', [15, 15, 15], 6)], '2026-10-25');
 	assert.equal(b.soort, 'zwaarder');
-	assert.equal(b.nieuw, 7);
+	assert.equal(b.nieuw, 7.5); // dumbbells: 6 bestaat niet echt, volgende is 7,5
 });
 
 test('laatste set drie keer gemist → één set minder', () => {
@@ -68,7 +68,12 @@ test('zoek gewicht: neemt het zwaarste gewicht met de onderkant', () => {
 test('stappen per soort', () => {
 	assert.equal(volgendGewicht(item({ gewicht: 37.5 }), { stap: 'machine' }), 40);
 	assert.equal(volgendGewicht(item({ gewicht: 60 }), { stap: 'machine' }), 65);
-	assert.equal(volgendGewicht(item({ gewicht: 10 }), { stap: 'dumbbell' }), 11);
+	assert.equal(volgendGewicht(item({ gewicht: 10 }), { stap: 'dumbbell' }), 12.5);
+	assert.equal(volgendGewicht(item({ gewicht: 15 }), { stap: 'dumbbell' }), 17.5);
+	assert.equal(volgendGewicht(item({ gewicht: 16 }), { stap: 'dumbbell' }), 17.5); // 16 bestaat niet: naar 17,5
+	assert.equal(volgendGewicht(item({ gewicht: 7.5 }), { stap: 'raise', apparaat: 'Twee dumbbells' }), 10);
+	assert.equal(volgendGewicht(item({ gewicht: 30 }), { stap: 'raise', apparaat: 'Halterstang' }), 31);
+	assert.equal(volgendGewicht(item({ gewicht: 20, per_stuk: 1 }), { stap: 'machine' }), 22.5);
 	assert.equal(volgendGewicht(item({ gewicht: 360, eenheid: 'lbs' }), { stap: 'machine' }), 370);
 	assert.equal(volgendGewicht(item({ gewicht: -20 }), { stap: 'lichaam' }), -15);
 });

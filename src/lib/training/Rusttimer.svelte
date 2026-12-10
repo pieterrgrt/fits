@@ -2,16 +2,45 @@
 	// Rusttimer onderin beeld. Start na elke gelogde set; trilt en piept als de rust erop zit.
 	// De tijd telt vanaf de klok, niet per tik: zet je de app even weg of gaat je scherm uit, dan klopt hij
 	// als je terugkomt. Hij overleeft ook herladen (bewaard op de telefoon).
-	// Staan meldingen aan (Account), dan krijg je ook een melding als de app op de achtergrond is.
+	// Staan meldingen aan, dan krijg je ook een melding als de app op de achtergrond is.
+	// Staan ze nog uit, dan kun je ze hier aanzetten (of op Account); "Niet nu" onthoudt de telefoon.
 	import { onMount } from 'svelte';
 	import Icoon from '#lib/Icoon.svelte';
-	import { rustMelding, stopRustMelding } from '#lib/meldingen.js';
+	import { rustMelding, stopRustMelding, ondersteund, staatAan, zetAan } from '#lib/meldingen.js';
 
 	let { seconden = $bindable(0), totaal = 90, bereik = '', onklaar } = $props();
 	let einde = $state(0);
 	let over = $state(0);
 	let interval;
 	const SLEUTEL = 'fits-rust';
+	const NIET_NU = 'fits-meldingen-niet-nu';
+
+	// Aanbod om meldingen aan te zetten: alleen waar het kan (iPhone: vanaf het beginscherm).
+	let aanbod = $state(false);
+	let aanbodTekst = $state('');
+	onMount(() => {
+		try {
+			aanbod = ondersteund() && Notification.permission !== 'denied' && !staatAan() && !localStorage.getItem(NIET_NU);
+		} catch {}
+	});
+	async function meldingenAan() {
+		aanbodTekst = '';
+		try {
+			const r = await zetAan();
+			if (r === 'aan') {
+				aanbod = false;
+				if (einde) rustMelding((einde - Date.now()) / 1000);
+			} else aanbodTekst = r === 'geweigerd' ? 'Geweigerd. Aanzetten kan in Instellingen → Meldingen → Fits.' : 'Geen toestemming gekregen.';
+		} catch {
+			aanbodTekst = 'Dat lukte niet. Heb je verbinding?';
+		}
+	}
+	function nietNu() {
+		aanbod = false;
+		try {
+			localStorage.setItem(NIET_NU, '1');
+		} catch {}
+	}
 
 	export function start(s, label) {
 		totaal = s;
@@ -105,6 +134,15 @@
 				<button class="knop klein primair" onclick={stop}>Door <Icoon naam="pijl" grootte={16} /></button>
 			</div>
 		</div>
+		{#if aanbod}
+			<div class="aanbod">
+				<span class="klein">{aanbodTekst || 'Melding als je rust erop zit, ook met je scherm uit?'}</span>
+				<span class="rij">
+					<button class="knop klein stil" onclick={nietNu}>Niet nu</button>
+					<button class="knop klein omlijnd" onclick={meldingenAan}>Aanzetten</button>
+				</span>
+			</div>
+		{/if}
 	</div>
 {/if}
 
@@ -125,6 +163,7 @@
 	}
 	.voortgang { position: absolute; inset: 0; background: var(--accent-tint); transform-origin: left; transform: scaleX(var(--f)); transition: transform 250ms linear; }
 	.inhoud { position: relative; display: flex; justify-content: space-between; align-items: center; padding: var(--r-3) var(--r-4); }
+	.aanbod { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--r-3); padding: var(--r-2) var(--r-4) var(--r-3); border-top: 1px solid var(--lijn-sterk); }
 	.tijd { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-2xl); line-height: 1; font-variant-numeric: tabular-nums; }
 	@keyframes in { from { transform: translate(-50%, 20px); opacity: 0; } }
 </style>
