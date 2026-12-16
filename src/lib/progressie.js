@@ -52,6 +52,21 @@ export function doelVandaag(item, sessies) {
 }
 
 /**
+ * Deed je alle geplande sets zwaarder dan het schema, en haalde je daarin minstens de onderkant?
+ * Dan het gewicht dat je in al die sets aankon (het lichtste ervan); anders null. Lichter of half telt niet.
+ * sets: de sets van één training voor deze oefening.
+ */
+export function zwaarderGedaan(item, sets, gepland = item.sets_tijdelijk ?? item.sets) {
+	if (item.gewicht == null || !gepland) return null;
+	const zwaarder = sets
+		.filter((s) => s.gewicht != null && s.gewicht > item.gewicht && s.reps >= item.reps_min)
+		.filter((s) => s.eenheid === item.eenheid && !!s.per_stuk === !!item.per_stuk)
+		.map((s) => s.gewicht)
+		.sort((a, b) => b - a);
+	return zwaarder[gepland - 1] ?? null;
+}
+
+/**
  * Advies voor de zondag-check.
  * soort: 'zoek' | 'nieuw' | 'zwaarder' | 'falen' | 'wacht' | 'set-minder' | 'vervang' | 'doorgaan'
  */

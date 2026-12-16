@@ -19,6 +19,7 @@ export const load = ({ locals, params }) => {
 		titel: t.titel,
 		training: t,
 		groepen: data.perOefening(sets),
+		overgenomen: data.overgenomen(locals.gebruiker.id, t.id),
 		vandaag: vandaag(),
 		vroegst: plusDagen(vandaag(), -14),
 		strava: stravaAan() && strava ? { schrijven: (strava.scope ?? '').includes('activity:write') } : null

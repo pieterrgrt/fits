@@ -1,6 +1,6 @@
 import { een, alle, doe, transactie } from './db.js';
 import { oefening } from '#lib/oefeningen.js';
-import { advies, doelVandaag } from '#lib/progressie.js';
+import { advies, doelVandaag, zwaarderGedaan } from '#lib/progressie.js';
 import { vandaag as nu, maandag, plusDagen, weekdag } from '#lib/datum.js';
 import { combineer, pasAan, inkorten, duur, rondMinuten, KORTER } from '#lib/combineren.js';
 import { gemisteDagen as gemist } from '#lib/gemist.js';
@@ -227,8 +227,10 @@ export function sluitVergeten(gebruikerId) {
 		const oud = alle("SELECT id FROM trainingen WHERE gebruiker_id = ? AND eind IS NULL AND begin < datetime('now', '-4 hours')", gebruikerId);
 		for (const { id } of oud) {
 			const laatste = een('SELECT max(gemaakt) AS t FROM sets WHERE training_id = ?', id).t;
-			if (laatste) doe("UPDATE trainingen SET eind = ?, notitie = coalesce(notitie, 'Automatisch afgerond') WHERE id = ?", laatste, id);
-			else doe('DELETE FROM trainingen WHERE id = ?', id);
+			if (laatste) {
+				doe("UPDATE trainingen SET eind = ?, notitie = coalesce(notitie, 'Automatisch afgerond') WHERE id = ?", laatste, id);
+				neemGewichtenOver(gebruikerId, id);
+			} else doe('DELETE FROM trainingen WHERE id = ?', id);
 		}
 	});
 }
@@ -284,6 +286,37 @@ export function zetGewicht(gebruikerId, itemId, nieuw, { reden = 'zondag-check',
 	});
 	return true;
 }
+
+const redenTraining = (trainingId) => `training ${trainingId}`;
+
+/**
+ * Na het afronden: deed je een oefening helemaal op een hoger gewicht dan het schema, dan wordt dat het
+ * schemagewicht. Zo kloppen het doel en de zondag-check de volgende keer. Nooit omlaag, niet in een lichte
+ * week, en niet als je het schemagewicht na deze training nog hebt aangepast.
+ */
+export function neemGewichtenOver(gebruikerId, trainingId) {
+	const t = training(gebruikerId, trainingId);
+	if (!t || t.licht) return;
+	const plan = new Map(trainingsplan(t.id).map((p) => [p.item_id, p.sets]));
+	transactie(() => {
+		for (const g of perOefening(setsVan(t.id))) {
+			const it = g.item_id ? item(gebruikerId, g.item_id) : null;
+			// Alleen vandaag vervangen: andere oefening, dus het schema blijft zoals het is.
+			if (!it || it.slug !== g.slug || (it.sinds && it.sinds > t.datum)) continue;
+			const nieuw = zwaarderGedaan(it, g.sets, plan.get(it.id));
+			if (nieuw != null) zetGewicht(gebruikerId, it.id, nieuw, { reden: redenTraining(t.id), datum: t.datum });
+		}
+	});
+}
+
+/** Welke schemagewichten door deze training omhooggingen. */
+export const overgenomen = (gebruikerId, trainingId) =>
+	alle(
+		`SELECT w.oud, w.nieuw, i.slug, i.eenheid, i.per_stuk FROM wijzigingen w
+		 JOIN items i ON i.id = w.item_id JOIN dagen d ON d.id = i.dag_id
+		 WHERE d.gebruiker_id = ? AND w.reden = ? ORDER BY w.id`,
+		gebruikerId, redenTraining(trainingId)
+	);
 
 /* ---------- Week ---------- */
 

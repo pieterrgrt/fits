@@ -131,6 +131,7 @@ export const actions = {
 		const datum = f.has('datum') ? trainingsdatum(f.get('datum')) : t.datum;
 		if (!datum) return fail(400, { fout: 'Kies een datum van vandaag of hooguit 14 dagen terug.' });
 		doe("UPDATE trainingen SET eind = datetime('now'), notitie = ?, extra = ?, datum = ? WHERE id = ?", notitie, extra, datum, t.id);
+		data.neemGewichtenOver(locals.gebruiker.id, t.id);
 		redirect(303, `/logboek/${t.id}?klaar`);
 	},
 	stoppen: async ({ locals, params }) => {
