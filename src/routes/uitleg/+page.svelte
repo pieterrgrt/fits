@@ -19,6 +19,7 @@
 			<li>Begin op een gewicht waarmee je in alle sets ongeveer de onderkant haalt.</li>
 			<li>Probeer elke sessie per set één rep meer. Fits zet dat als <strong class="accent">doel vandaag</strong> bij elke oefening.</li>
 			<li>Haal je in <strong>alle</strong> sets de bovenkant? Dan gaat het gewicht zondag omhoog. De reps zakken terug naar de onderkant. Dat is de bedoeling.</li>
+			<li>Doe je in de gym alle sets al zwaarder dan je schema en haal je steeds de onderkant? Dan neemt Fits dat gewicht na het afronden over. Een lichtere dag verandert niets.</li>
 			<li>Lukt de laatste set drie sessies op rij niet? Zelfde gewicht, één set minder, en de week erna weer opbouwen.</li>
 			<li>De laatste 1–2 reps van elke set moeten echt zwaar zijn. Anders is het gewicht te licht.</li>
 		</ol>

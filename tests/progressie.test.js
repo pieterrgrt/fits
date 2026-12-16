@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advies, doelVandaag, volgendGewicht } from '../src/lib/progressie.js';
+import { advies, doelVandaag, volgendGewicht, zwaarderGedaan } from '../src/lib/progressie.js';
 
 const item = (x = {}) => ({ gewicht: 50, eenheid: 'kg', per_stuk: 0, sets: 4, reps_min: 8, reps_max: 12, sinds: '2026-10-01', ...x });
 const compound = { soort: 'compound', stap: 'stang' };
@@ -80,4 +80,28 @@ test('stappen per soort', () => {
 
 test('doel vandaag zonder geschiedenis = onderkant', () => {
 	assert.deepEqual(doelVandaag(item(), []), [8, 8, 8, 8]);
+});
+
+const gedaan = (...paren) => paren.map(([gewicht, reps]) => ({ gewicht, reps, eenheid: 'kg', per_stuk: 0 }));
+
+test('alle sets zwaarder dan het schema → dat gewicht', () => {
+	const it = item({ gewicht: 120 });
+	assert.equal(zwaarderGedaan(it, gedaan([130, 12], [130, 12], [130, 12], [130, 8])), 130);
+	// Opbouwend: het gewicht dat in alle geplande sets lukte; een extra lichte set ervoor maakt niet uit.
+	assert.equal(zwaarderGedaan(it, gedaan([125, 12], [130, 10], [135, 9], [135, 8])), 125);
+	assert.equal(zwaarderGedaan(it, gedaan([100, 12], [130, 10], [130, 9], [130, 9], [130, 8])), 130);
+	// Korter plan van die training
+	assert.equal(zwaarderGedaan(it, gedaan([130, 12], [130, 12]), 2), 130);
+	// Minder hulp is ook zwaarder
+	assert.equal(zwaarderGedaan(item({ gewicht: -20, sets: 2 }), gedaan([-10, 8], [-10, 8])), -10);
+});
+
+test('niet alles zwaarder, te weinig reps, lichter of andere eenheid → schema blijft', () => {
+	const it = item({ gewicht: 120, sets: 2 });
+	assert.equal(zwaarderGedaan(it, gedaan([130, 12])), null);
+	assert.equal(zwaarderGedaan(it, gedaan([130, 12], [120, 12])), null);
+	assert.equal(zwaarderGedaan(it, gedaan([130, 12], [130, 7])), null);
+	assert.equal(zwaarderGedaan(it, gedaan([110, 12], [110, 12])), null);
+	assert.equal(zwaarderGedaan(it, gedaan([260, 12], [260, 12]).map((x) => ({ ...x, eenheid: 'lbs' }))), null);
+	assert.equal(zwaarderGedaan(item({ gewicht: null }), gedaan([50, 12], [50, 12], [50, 12], [50, 12])), null);
 });

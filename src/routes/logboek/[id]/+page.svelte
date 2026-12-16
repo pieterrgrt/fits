@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { mooi } from '#lib/datum.js';
 	import { oefening } from '#lib/oefeningen.js';
-	import { getal, repsTekst } from '#lib/gewicht.js';
+	import { getal, gewichtTekst, repsTekst } from '#lib/gewicht.js';
 	import { logTekst } from '#lib/logtekst.js';
 	import Icoon from '#lib/Icoon.svelte';
 
@@ -49,6 +49,21 @@
 		{#if t.notitie}<hr /><p class="rustig" style="margin:0">Notitie: {t.notitie}</p>{/if}
 		{#if t.extra}<p class="klein gedempt" style="margin: var(--r-2) 0 0">Twee-uursoptie {t.extra}</p>{/if}
 	</section>
+
+	{#if data.overgenomen.length}
+		<section class="kaart stapel krap">
+			<span class="label">Schemagewicht omhoog</span>
+			<ul class="lijst">
+				{#each data.overgenomen as w}
+					<li class="rij uiteen">
+						<span>{oefening(w.slug)?.naam ?? w.slug}</span>
+						<span class="tnum"><span class="gedempt">{getal(w.oud)} →</span> <strong>{gewichtTekst({ ...w, gewicht: w.nieuw })}</strong></span>
+					</li>
+				{/each}
+			</ul>
+			<p class="klein gedempt" style="margin:0">Je deed alle sets zwaarder dan in je schema. Klopt het niet? Pas het gewicht aan in je schema.</p>
+		</section>
+	{/if}
 
 	<div class="rij">
 		<button class="knop omlijnd" onclick={kopieer}><Icoon naam={gekopieerd ? 'vink' : 'logboek'} grootte={18} /> {gekopieerd ? 'Gekopieerd' : 'Kopieer als tekst'}</button>
