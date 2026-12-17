@@ -9,7 +9,7 @@
 	import Rusttimer from '#lib/training/Rusttimer.svelte';
 	import VervangKeuze from '#lib/VervangKeuze.svelte';
 	import { oefening } from '#lib/oefeningen.js';
-	import { gewichtTekst, repsTekst, getal } from '#lib/gewicht.js';
+	import { gewichtTekst, repsTekst, perGewicht, getal } from '#lib/gewicht.js';
 	import { mooi } from '#lib/datum.js';
 	import { schijvenPerKant, gebruiktStang } from '#lib/groei.js';
 
@@ -152,7 +152,7 @@
 						<div class="rij uiteen info">
 							<div class="stapel krap" style="gap: 2px">
 								{#if it.vorige}
-									<span class="klein"><span class="gedempt">Vorige keer ({mooi(it.vorige.datum)}):</span> <strong class="tnum">{repsTekst(it.vorige.sets)}</strong>{it.vorige.sets[0]?.gewicht != null ? ` op ${getal(it.vorige.sets[0].gewicht)}` : ''}</span>
+									<span class="klein"><span class="gedempt">Vorige keer ({mooi(it.vorige.datum)}):</span> {#each perGewicht(it.vorige.sets) as groep, i}{i ? ' · ' : ''}<strong class="tnum">{groep.reps}</strong>{groep.gewicht != null ? ` op ${getal(groep.gewicht)}` : ''}{/each}</span>
 								{:else}
 									<span class="klein gedempt">Eerste keer op dit schema.</span>
 								{/if}
