@@ -12,3 +12,15 @@ export function gewichtTekst(x, { leeg = 'zoek gewicht', eenheid = true } = {}) 
 
 /** Reps als "12/11/10/9" */
 export const repsTekst = (sets) => sets.map((s) => s.reps).join('/');
+
+/** Opeenvolgende sets op hetzelfde gewicht samen: [{ reps: "12/10", gewicht: 20 }, { reps: "6", gewicht: 25 }] */
+export function perGewicht(sets) {
+	const groepen = [];
+	for (const s of sets) {
+		const g = s.gewicht ?? null;
+		const laatste = groepen.at(-1);
+		if (laatste && laatste.gewicht === g) laatste.sets.push(s);
+		else groepen.push({ gewicht: g, sets: [s] });
+	}
+	return groepen.map(({ gewicht, sets }) => ({ gewicht, reps: repsTekst(sets) }));
+}

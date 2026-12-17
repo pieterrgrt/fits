@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { advies, doelVandaag, volgendGewicht, zwaarderGedaan } from '../src/lib/progressie.js';
+import { perGewicht } from '../src/lib/gewicht.js';
 
 const item = (x = {}) => ({ gewicht: 50, eenheid: 'kg', per_stuk: 0, sets: 4, reps_min: 8, reps_max: 12, sinds: '2026-10-01', ...x });
 const compound = { soort: 'compound', stap: 'stang' };
@@ -104,4 +105,18 @@ test('niet alles zwaarder, te weinig reps, lichter of andere eenheid → schema 
 	assert.equal(zwaarderGedaan(it, gedaan([110, 12], [110, 12])), null);
 	assert.equal(zwaarderGedaan(it, gedaan([260, 12], [260, 12]).map((x) => ({ ...x, eenheid: 'lbs' }))), null);
 	assert.equal(zwaarderGedaan(item({ gewicht: null }), gedaan([50, 12], [50, 12], [50, 12], [50, 12])), null);
+});
+
+test('doel: zwaardere sets tellen mee, lichtere (opwarmen) niet', () => {
+	const it = item({ gewicht: 20, reps_min: 6, reps_max: 10 });
+	const sessie = { datum: '2026-12-10', sets: [20, 20, 25, 22.5].map((gewicht, n) => ({ gewicht, reps: [12, 10, 6, 10][n], rir: null })) };
+	assert.deepEqual(doelVandaag(it, [sessie]), [10, 10, 7, 10]);
+	const opwarmen = { datum: '2026-12-10', sets: [{ gewicht: 15, reps: 12 }, { gewicht: 20, reps: 8 }, { gewicht: 20, reps: 7 }] };
+	assert.deepEqual(doelVandaag(it, [opwarmen]), [9, 8, 6, 6]);
+});
+
+test('vorige keer: sets per gewicht gegroepeerd', () => {
+	const sets = [20, 20, 25, 22.5].map((gewicht, n) => ({ gewicht, reps: [12, 10, 6, 10][n] }));
+	assert.deepEqual(perGewicht(sets), [{ gewicht: 20, reps: '12/10' }, { gewicht: 25, reps: '6' }, { gewicht: 22.5, reps: '10' }]);
+	assert.deepEqual(perGewicht([{ gewicht: null, reps: 8 }, { gewicht: null, reps: 7 }]), [{ gewicht: null, reps: '8/7' }]);
 });

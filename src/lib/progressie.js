@@ -38,13 +38,16 @@ export function volgendGewicht(item, oef) {
 }
 
 const opGewicht = (sessie, g) => sessie.sets.filter((s) => (s.gewicht ?? null) === (g ?? null));
+// Op dit gewicht of zwaarder: wat je zwaarder haalde, haal je op het schemagewicht ook. Lichter (opwarmen) telt niet.
+const opOfBoven = (sessie, g) =>
+	sessie.sets.filter((s) => (s.gewicht ?? null) === (g ?? null) || (g != null && s.gewicht != null && s.gewicht > g));
 const totaal = (sets) => sets.reduce((a, s) => a + s.reps, 0);
 
 /** Wat je deze sessie per set probeert te halen: vorige keer +1, tot de bovenkant. */
 export function doelVandaag(item, sessies) {
 	const aantal = item.sets_tijdelijk ?? item.sets;
-	const vorige = sessies.find((s) => opGewicht(s, item.gewicht).length);
-	const sets = vorige ? opGewicht(vorige, item.gewicht) : [];
+	const vorige = sessies.find((s) => opOfBoven(s, item.gewicht).length);
+	const sets = vorige ? opOfBoven(vorige, item.gewicht) : [];
 	return Array.from({ length: aantal }, (_, n) => {
 		const v = sets[n]?.reps;
 		return v == null ? item.reps_min : Math.min(item.reps_max, v + 1);
