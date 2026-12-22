@@ -3,6 +3,7 @@
   "short_name": "Fits",
   "description": "Gym, eten, slaap en cardio. Dubbele progressie, elke week.",
   "lang": "nl",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
