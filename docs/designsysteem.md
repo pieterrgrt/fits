@@ -1,77 +1,73 @@
-# Designsysteem: IJzer
+# Designsysteem: Recorder
 
-Fits valt onder alduslab.eu, maar heeft een eigen merk. Aldus is een leessite: wit papier, blauw, een serif. Fits is een app die je met bezwete handen tussen twee sets gebruikt. Daarom een ander systeem: donker, groot, één felle kleur.
-
-> Donker als een sportschool om zes uur 's ochtends. Eén felle kleur voor alles wat vooruitgang is.
+Fits als apparaat uit de jaren tachtig: een kunststof kast, toetsen die je indrukt en een lcd voor alles wat je meet. De stijl is [Cassette Futurism](https://cari.institute/aesthetics/cassette-futurism) van het Consumer Aesthetics Research Institute. Alleen de vormentaal, geen beelden daarvan.
 
 Het hele systeem staat ook als pagina in de app: **`/ontwerp`** (open zonder inloggen), met een schakelaar voor donker en licht.
 
+## Regels
+
+- **Wat je meet, staat op het lcd.** Zevensegmentcijfers (`Cijfers`), niveaumeters (`Meter`), grafieken en de oefenfiguren. Tekst om te lezen staat erbuiten.
+- **Eén inkt op het lcd.** `.lcd` zet alle kleurrollen om, dus onderdelen erin kloppen vanzelf.
+- **Wat je indrukt, is een toets** met een zichtbare onderkant die zakt. Oranje is de hoofdtoets: hooguit één per scherm die groot is.
+- **Eén grote hoek, rechtsonder**, bij de kast, de grote hoofdtoets en het logo. Verder hoeken van 3 tot 7 px. Geen zachte schaduwen, geen verloop.
+- **Niet:** robots, schermruis, neongroene computertekst, nepschroeven, labels in hoofdletters.
+
 ## Merk
 
-- **Beeldmerk:** een kleine *f* waarvan de dwarsbalk een geladen halterstang is (twee schijven per kant), 8° schuin voor beweging, op een volt vierkant met afgeronde hoeken. Bestanden in `static/merk/`; als component `src/lib/Beeldmerk.svelte`.
-- **Woordmerk:** "fits" in Archivo Black, breed (112%), kleine letters, zelfde helling. `src/lib/Woordmerk.svelte`.
-- **Regels:** vrije ruimte rondom minstens een kwart van de breedte; niet kleiner dan 16 px; alleen in volt, inkt (`#0c0d10`) of wit; niet draaien of uitrekken.
-- **App-iconen:** `icoon-192.png`, `icoon-512.png`, `icoon-maskable-512.png` (Android). Voor de iPhone (`apple-touch-icon.png`, uit `fits-ios.svg`) is het omgekeerd: een donkere tegel (`#0c0d10`) met een volt *f*. iOS maakt in de donkere modus de achtergrond van een web-app-icoon zwart en kan geen apart donker icoon krijgen; zo blijft de *f* in beide modi zichtbaar. `fits-beeldmerk-donker.svg` is dezelfde variant met afgeronde hoeken. Opnieuw maken uit de SVG's kan met elke SVG-naar-PNG-tool.
+- **Beeldmerk:** een kleine *f* waarvan de dwarsbalk een geladen halterstang is, op een oranje tegel met één grote hoek. Bestanden in `static/merk/`; als component `src/lib/Beeldmerk.svelte`.
+- **Woordmerk:** "fits" in Saira, breed en vet. `src/lib/Woordmerk.svelte`.
+- Vrije ruimte rondom minstens een kwart van de breedte; niet kleiner dan 16 px; alleen in oranje, inkt of wit.
+- **App-iconen:** `icoon-192.png`, `icoon-512.png`, `icoon-maskable-512.png`. Voor de iPhone (`apple-touch-icon.png`, uit `fits-ios.svg`) een donkere tegel met een oranje *f*: iOS maakt de achtergrond van een web-app-icoon in de donkere modus zwart.
 
 ## Kleur
 
-Vier pijlers, elk een eigen kleur. Groei = gym + eten + slaap; cardio is extra.
+Licht en donker volgen het systeem. Waarden: `src/lib/design/tokens.css`.
 
-| Pijler | Token | Waarde | Gebruik |
-| --- | --- | --- | --- |
-| Volt | `--volt` | `#d7ff3a` | gym, voortgang, primaire knop, werkende spieren in figuren |
-| Amber | `--amber` | `#ffc24a` | eten: eiwit, calorieën |
-| Lila | `--lila` | `#a99bff` | slaap en herstel |
-| Koraal | `--koraal` | `#ff6b4a` | cardio, Strava |
+| Token | Gebruik |
+| --- | --- |
+| `--oranje` | gym, voortgang, hoofdtoets; als tekst `--accent-tekst` |
+| `--groen` | eten |
+| `--blauw` | slaap en herstel |
+| `--rood` | cardio, Strava |
+| `--geel` | waarschuwing |
+| `--water` | water in het eetdagboek |
+| `--kast`, `--lcd`, `--papier` | donkere kast, display, bon met gedane sets |
 
-Daarnaast `--water` (`#5ab4ff`) voor water in het eetdagboek.
-
-Basis: ijzergrijzen (`--ijzer-0` t/m `5`) en krijtwit (`--krijt-1` t/m `3`). Componenten gebruiken alleen **rollen**: `--achtergrond`, `--vlak`, `--vlak-hoog`, `--lijn`, `--lijn-sterk`, `--tekst`, `--tekst-rustig`, `--tekst-gedempt`, `--accent`, `--op-accent`. Zo werkt licht en donker vanzelf.
-
-- Donker is de standaard; licht volgt de systeeminstelling (of `data-thema="licht"` op `<html>`).
-- In licht wordt volt als *tekstkleur* olijfgroen (`--volt-tekst: #4a6600`) en in figuren, ringen en grafieken iets dieper (`--grafiek: #93c400`); volle volt-vlakken (knoppen) houden donkere tekst.
+Componenten gebruiken rollen: `--achtergrond`, `--vlak`, `--vlak-hoog`, `--lijn`, `--lijn-sterk`, `--tekst`, `--tekst-rustig`, `--tekst-gedempt`, `--accent`, `--op-accent`. Tekst haalt overal minstens 4,5:1.
 
 ## Letter
 
-- **Display: Archivo** (variabel, zelf gehost via `@fontsource-variable/archivo`). Koppen: 800, smal (`font-stretch: 72%`), hoofdletters. Cijfers (gewichten, timer, stats): 800, breed (118%), tabular.
-- **Tekst: Inter** (variabel). 16 px, regelafstand 1,5. Labels 12 px, hoofdletters, spatiëring 0,08 em.
-- Schaal: `--maat-xs` 12 · `s` 14 · `m` 16 · `l` 20 · `xl` 28 · `2xl` 40 · `3xl` 60 · `4xl` 88.
-
-## Ruimte, vorm, beweging
-
-- Ruimte in stappen van 4 px: `--r-1` (4) t/m `--r-8` (64).
-- Hoeken: `--hoek-s` 6, `-m` 12, `-l` 20 (kaarten), `-rond` (knoppen, chips).
-- Aanraakvlakken minstens 44 px; de reps-stepper en de set-knop zijn 46 px hoog.
-- Beweging: 120 / 200 / 360 ms, curve `--veer`. Bij *liever geen beweging* staat alles stil en tonen figuren begin- en eindstand tegelijk.
+Saira (variabel, SIL Open Font License, zelf gehost via `@fontsource-variable/saira`). Koppen 700, breedte 112%; tekst 17 px; labels 13 px, gewone zinsletters. Cijfers in tekst zijn tabular.
 
 ## Onderdelen
 
-Alle klassen staan in `src/lib/design/fits.css`:
+Klassen in `src/lib/design/fits.css`:
 
 | Klasse | Wat |
 | --- | --- |
-| `.kaart` (`.hoog`, `.vol`) | vlak met rand en schaduw; `.vol` = volt |
-| `.knop` (`.primair`, `.omlijnd`, `.stil`, `.gevaar`, `.groot`, `.klein`, `.vierkant`, `.vol-breed`) | knoppen |
-| `.chip` (`.volt`, `.amber`, `.lila`, `.koraal`, `.omlijnd`) | label of filter; `aria-pressed="true"` = gekozen |
-| `.veld`, `.invoer`, `.vinkje` | formulieren |
-| `.stepper` | − getal + voor reps |
-| `.stat` (`.waarde`) | groot cijfer met label |
-| `.balk` (`--waarde`, `--balk-kleur`) | voortgangsbalk |
-| `.melding` (`.amber`, `.lila`, `.fout`) | korte boodschap |
-| `.tabbalk` | navigatie onderin |
-| `.label`, `.rustig`, `.gedempt`, `.klein`, `.tnum`, `.display`, `.groot-cijfer` | tekststijlen |
-| `.stapel`, `.rij`, `.raster` (`.twee`, `.drie`, `.vier`) | indeling |
+| `.kast` | donkere behuizing rond een lcd en toetsen |
+| `.lcd` | display |
+| `.kaart` (`.hoog`, `.vol`) | vlak paneel; `.vol` = oranje |
+| `.knop` (`.primair`, `.stil`, `.gevaar`, `.groot`, `.klein`, `.vierkant`, `.vol-breed`) | toetsen |
+| `.chip` (`.oranje`, `.groen`, `.blauw`, `.rood`, `.geel`, `.omlijnd`) | label; als `button` of `label` een kiestoets (ingedrukt = gekozen) |
+| `.veld`, `.invoer`, `.vinkje`, `.stepper` | formulieren |
+| `.stat`, `.balk`, `.melding`, `.tabbalk`, `.lijst`, `.leeg` | overig |
+| `.stapel`, `.rij`, `.raster` | indeling |
 
-Svelte-componenten: `Icoon` (eigen set van 24 iconen), `Ring` (pijlerring), `Beeldmerk`, `Woordmerk`, `Spierkaart`, `Verloop` (grafiek), `Figuur`.
+Svelte-componenten: `Cijfers`, `Meter`, `Bandje` (sets op een cassette), `Rekenaar` (set invoeren), `Rusttimer`, `Icoon`, `Beeldmerk`, `Woordmerk`, `Spierkaart`, `Verloop`, `Figuur`.
+
+## Rekenaar
+
+Een set invoeren werkt als een rekenmachine. Tik op Gewicht of Keer in het lcd; de cijfers, + en − werken op wat gekozen is, het eerste cijfer vervangt wat er stond. Gedane sets komen op de bon; tik op een regel om hem te verbeteren. De rusttimer staat bovenin, zodat de toetsen vrij blijven.
 
 ## Bewegende figuren
 
-Elke oefening wordt voorgedaan door een pictogram-figuur in plaats van een video of foto. Eén stijl, licht van gewicht, werkt in donker en licht.
+Elke oefening wordt voorgedaan door een pictogram-figuur in plaats van een video of foto. Ze staan op een lcd met één inkt.
 
 - Een animatie is twee houdingen (`a` en `b`) plus apparatuur (`props`), in `src/lib/oefeningen.js`.
 - Een houding geeft de heup, de hoek van de romp en per arm/been hoeken, of een **doelpunt** voor hand of enkel (een handvat, een plateau). De engine (`src/lib/figuur/figuur.js`) rekent dan zelf elleboog en knie uit (inverse kinematica).
 - Aanzicht `zij` (achterste ledematen lichter) of `voor` (gespiegeld).
-- `accent` kleurt de delen die werken volt. Het balkje onder de figuur volgt de fase (bv. *zakken* → *drukken*) in het tempo van de oefening.
+- `accent` zet de delen die werken vol aan; de rest staat half aan. Het balkje onder de figuur volgt de fase (bv. *zakken* → *drukken*) in het tempo van de oefening.
 - Nieuwe oefening? Kopieer een vergelijkbare animatie, pas de doelpunten aan en kijk op `/oefeningen/<slug>`.
 
 ## Toon

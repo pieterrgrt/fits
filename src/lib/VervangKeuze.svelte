@@ -109,16 +109,12 @@
 		padding: var(--r-4) var(--r-4) calc(var(--r-5) + env(safe-area-inset-bottom));
 		background: var(--vlak);
 		border: 1px solid var(--lijn);
-		border-radius: var(--hoek-l) var(--hoek-l) 0 0;
-		box-shadow: 0 -20px 50px -20px rgb(0 0 0 / 0.6);
+		border-radius: var(--hoek-l) var(--hoek-kast) 0 0;
 		animation: op var(--gewoon) var(--veer);
 	}
 	@keyframes op { from { transform: translateY(24px); opacity: 0; } }
 	.paneel header { position: sticky; top: calc(-1 * var(--r-4)); background: var(--vlak); padding-top: var(--r-1); z-index: 1; }
 	.bereik { display: flex; flex-wrap: wrap; gap: var(--r-1); }
-	.bereik .chip { cursor: pointer; }
-	.bereik .chip.gekozen { background: var(--accent); color: var(--op-accent); }
-	.bereik .chip:focus-within { outline: 2px solid var(--accent); }
 	.opties { display: grid; gap: var(--r-2); }
 	.optie {
 		all: unset;
@@ -134,7 +130,7 @@
 		cursor: pointer;
 	}
 	.optie:hover { border-color: var(--accent); }
-	.optie:focus-visible { outline: 2px solid var(--accent); }
-	.beeld { display: block; background: var(--vlak); border-radius: var(--hoek-s); }
+	.optie:focus-visible { outline: 3px solid var(--focus); }
+	.beeld { display: block; }
 	.naam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

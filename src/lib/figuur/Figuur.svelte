@@ -41,7 +41,7 @@
 	});
 </script>
 
-<figure class="figuur" class:klein bind:this={element}>
+<figure class="figuur lcd" class:klein bind:this={element}>
 	<svg viewBox={(anim.kader ?? [0, 0, 240, 180]).join(' ')} role="img" aria-label={label || 'Uitleg van de beweging'}>
 		{#snippet tekening(lijst, extra = '')}
 			<g class={extra}>
@@ -78,24 +78,27 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--r-2);
+		--half: color-mix(in srgb, var(--lcd-inkt) 48%, var(--lcd));
+		--kwart: color-mix(in srgb, var(--lcd-inkt) 24%, var(--lcd));
 	}
+	.figuur.klein { padding: 6px; }
 	svg {
 		width: 100%;
 		height: auto;
 		aspect-ratio: 4 / 3;
 		stroke-linecap: round;
-		overflow: visible;
 	}
 	line { fill: none; }
-	.lichaam { stroke: var(--tekst); fill: var(--tekst); }
-	.lichaam-achter { stroke: color-mix(in srgb, var(--tekst) 38%, var(--achtergrond)); fill: color-mix(in srgb, var(--tekst) 38%, var(--achtergrond)); }
-	.accent { stroke: var(--grafiek); fill: var(--grafiek); }
-	.accent-achter { stroke: color-mix(in srgb, var(--grafiek) 45%, var(--achtergrond)); fill: color-mix(in srgb, var(--grafiek) 45%, var(--achtergrond)); }
-	.apparaat { stroke: var(--lijn-sterk); fill: var(--lijn-sterk); }
-	.apparaat-licht { stroke: var(--lijn-sterk); fill: var(--vlak-hoog); stroke-width: 2; }
-	.gewicht { stroke: var(--tekst-gedempt); fill: var(--tekst-gedempt); }
-	.gat { fill: var(--vlak); stroke: none; }
-	.kabel { stroke: var(--tekst-gedempt); stroke-dasharray: 0; }
+	/* Lcd: één inkt. De spieren die werken staan vol aan, de rest van het lichaam half. */
+	.lichaam { stroke: var(--half); fill: var(--half); }
+	.lichaam-achter { stroke: var(--kwart); fill: var(--kwart); }
+	.accent { stroke: var(--lcd-inkt); fill: var(--lcd-inkt); }
+	.accent-achter { stroke: color-mix(in srgb, var(--lcd-inkt) 62%, var(--lcd)); fill: color-mix(in srgb, var(--lcd-inkt) 62%, var(--lcd)); }
+	.apparaat { stroke: var(--kwart); fill: var(--kwart); }
+	.apparaat-licht { stroke: var(--kwart); fill: var(--lcd); stroke-width: 2; }
+	.gewicht { stroke: var(--half); fill: var(--half); }
+	.gat { fill: var(--lcd); stroke: none; }
+	.kabel { stroke: var(--half); stroke-dasharray: 0; }
 	.vloer { stroke: var(--lijn); }
 	circle.lichaam, circle.accent { stroke: none; }
 	.schim { opacity: 0.22; }
@@ -107,12 +110,10 @@
 		gap: var(--r-2);
 		font-size: var(--maat-xs);
 		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--tekst-gedempt);
 	}
 	figcaption .aan { color: var(--accent-tekst); }
-	.balkje { height: 3px; border-radius: 3px; background: var(--vlak-hoog); overflow: hidden; }
+	.balkje { height: 8px; border-radius: 1px; background: var(--vlak-hoog); overflow: hidden; }
 	.balkje span { display: block; height: 100%; width: calc(var(--f) * 100%); background: var(--grafiek); }
 	.klein svg { aspect-ratio: 4 / 3; }
 </style>

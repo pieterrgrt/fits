@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Icoon from '#lib/Icoon.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
 	import { MAALTIJDEN, voor } from '#lib/voeding.js';
 	import { getal } from '#lib/gewicht.js';
 
@@ -49,7 +50,7 @@
 	</header>
 
 	<header class="paginakop" style="margin-bottom: 0">
-		<span class="label" style="color: var(--amber)">{p.bron === 'off' ? `Open Food Facts${p.barcode ? ' · ' + p.barcode : ''}` : p.bron === 'eigen' ? 'Eigen product' : 'Basislijst'}</span>
+		<span class="label" style="color: var(--groen)">{p.bron === 'off' ? `Open Food Facts${p.barcode ? ' · ' + p.barcode : ''}` : p.bron === 'eigen' ? 'Eigen product' : 'Basislijst'}</span>
 		<h1>{p.naam}</h1>
 		{#if p.merk}<p class="rustig" style="margin:0">{p.merk}</p>{/if}
 	</header>
@@ -69,11 +70,11 @@
 		</div>
 
 		<div class="kcal">
-			<span class="groot-cijfer">{Math.round(w.kcal ?? 0)}</span>
+			<div class="lcd"><Cijfers tekst={Math.round(w.kcal ?? 0)} hoogte={56} plaatsen={4} label={String(Math.round(w.kcal ?? 0))} /></div>
 			<span class="label">kcal · {getal(Math.round(gram))} {p.eenheid}</span>
 		</div>
 		<div class="raster drie">
-			<div class="stat"><span class="label">Eiwit</span><span class="waarde" style="color: var(--amber)">{getal(w.eiwit)}<small>g</small></span></div>
+			<div class="stat"><span class="label">Eiwit</span><span class="waarde" style="color: var(--groen)">{getal(w.eiwit)}<small>g</small></span></div>
 			<div class="stat"><span class="label">Koolh.</span><span class="waarde">{getal(w.koolh)}<small>g</small></span></div>
 			<div class="stat"><span class="label">Vet</span><span class="waarde">{getal(w.vet)}<small>g</small></span></div>
 		</div>
@@ -114,13 +115,9 @@
 	.hoeveel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--r-2); }
 	.hoeveel .stepper input { font-size: 1.15rem; font-stretch: 100%; }
 	.kcal { display: flex; flex-direction: column; align-items: center; gap: var(--r-1); padding: var(--r-3) 0; }
-	.kcal .groot-cijfer { color: var(--amber); }
 	.maaltijden { display: flex; flex-wrap: wrap; gap: var(--r-1); }
-	.maaltijden .chip { cursor: pointer; }
-	.maaltijden .chip.gekozen { background: var(--accent); color: var(--op-accent); }
-	.maaltijden .chip:focus-within { outline: 2px solid var(--accent); }
 	.hart { color: var(--tekst-gedempt); }
-	.hart.aan { color: var(--koraal); }
+	.hart.aan { color: var(--rood); }
 	.voedingswaarden { width: 100%; border-collapse: collapse; font-size: var(--maat-s); }
 	.voedingswaarden th { text-align: left; font-size: var(--maat-xs); color: var(--tekst-gedempt); font-weight: 600; padding-bottom: var(--r-2); }
 	.voedingswaarden td { padding: var(--r-1) 0; border-top: 1px solid var(--lijn); }

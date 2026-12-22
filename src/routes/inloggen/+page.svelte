@@ -12,7 +12,6 @@
 	<div class="merk">
 		<Beeldmerk grootte={72} />
 		<h1>Fits</h1>
-		<p class="rustig">Gym, eten, slaap. Elke week een beetje sterker.</p>
 	</div>
 
 	<form method="POST" class="kaart stapel" use:enhance={() => { bezig = true; return async ({ update }) => { await update(); bezig = false; }; }}>
@@ -37,6 +36,5 @@
 		justify-content: center;
 	}
 	.merk { display: flex; flex-direction: column; align-items: center; gap: var(--r-3); text-align: center; }
-	.merk h1 { font-size: var(--maat-3xl); font-stretch: var(--breed); transform: skewX(-8deg); text-transform: lowercase; letter-spacing: -0.05em; }
 	.midden { text-align: center; margin: 0; }
 </style>

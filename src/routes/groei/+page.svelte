@@ -32,7 +32,7 @@
 		<p class="rustig">Kracht is het beste teken dat je spieren groeien. Hier zie je per hoofdoefening of je sterker wordt.</p>
 	</header>
 
-	{#if data.lichteWeek}<p class="melding lila">Deze week is een lichte week. Die telt niet mee in de grafieken.</p>{/if}
+	{#if data.lichteWeek}<p class="melding blauw">Deze week is een lichte week. Die telt niet mee in de grafieken.</p>{/if}
 
 	<!-- Kracht -->
 	<section class="stapel">
@@ -49,7 +49,7 @@
 				<div class="kaart stapel">
 					<div class="raster drie krachtstats">
 						<div class="stat"><span class="label">Nu ≈ 1RM</span><span class="waarde">{getal(Math.round(k.verloop[k.verloop.length - 1].e1rm))}<small> kg</small></span></div>
-						<div class="stat"><span class="label">Sinds begin</span><span class="waarde" class:volt={k.groei > 0}>{k.groei != null ? (k.groei > 0 ? '+' : '') + getal(k.groei) + '%' : '–'}</span></div>
+						<div class="stat"><span class="label">Sinds begin</span><span class="waarde" class:oranje={k.groei > 0}>{k.groei != null ? (k.groei > 0 ? '+' : '') + getal(k.groei) + '%' : '–'}</span></div>
 						<div class="stat"><span class="label">Records</span><span class="waarde">{k.records}</span></div>
 					</div>
 					{#if punten.length > 1}
@@ -73,7 +73,7 @@
 					{#each data.recenteRecords as r}
 						<li class="record-rij">
 							<span class="stapel krap" style="gap: 0"><strong>{r.naam}</strong><span class="klein gedempt">{mooi(r.datum)} · {getal(r.gewicht)} kg × {r.reps}</span></span>
-							<span class="chip volt"><Icoon naam="omhoog" grootte={14} /> ≈ {getal(Math.round(r.e1rm))} kg</span>
+							<span class="chip oranje"><Icoon naam="omhoog" grootte={14} /> ≈ {getal(Math.round(r.e1rm))} kg</span>
 						</li>
 					{/each}
 				</ul>
@@ -90,7 +90,7 @@
 			{@const verschil = Math.round((s.goed.score - s.kort.score) * 10) / 10}
 			<div class="kaart stapel">
 				<div class="raster twee">
-					<div class="stat"><span class="label">Na 7,5+ uur</span><span class="waarde" style="color: var(--lila)">{getal(s.goed.score)}<small>%</small></span><span class="klein gedempt">{s.goed.n} trainingen</span></div>
+					<div class="stat"><span class="label">Na 7,5+ uur</span><span class="waarde" style="color: var(--blauw)">{getal(s.goed.score)}<small>%</small></span><span class="klein gedempt">{s.goed.n} trainingen</span></div>
 					<div class="stat"><span class="label">Na minder dan 7 uur</span><span class="waarde">{getal(s.kort.score)}<small>%</small></span><span class="klein gedempt">{s.kort.n} trainingen</span></div>
 				</div>
 				<p class="klein" style="margin:0">
@@ -141,10 +141,9 @@
 
 <style>
 	.keuzes { display: flex; gap: var(--r-1); overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-	.keuzes .chip { cursor: pointer; white-space: nowrap; border: 0; font: inherit; font-size: var(--maat-s); }
-	.keuzes .chip.gekozen { background: var(--accent); color: var(--op-accent); }
+	.keuzes .chip { cursor: pointer; white-space: nowrap; font-size: var(--maat-s); }
 	.keuzes .chip:disabled { opacity: 0.4; cursor: default; }
-	.waarde.volt { color: var(--accent-tekst); }
+	.waarde.oranje { color: var(--accent-tekst); }
 	.krachtstats .waarde { font-size: 1.5rem; }
 	.record-rij { display: grid; grid-template-columns: 1fr auto; gap: var(--r-2); align-items: center; }
 	.record-rij .chip { white-space: nowrap; }
@@ -154,6 +153,6 @@
 	.schijf {
 		display: inline-grid; place-items: center; min-width: var(--d); height: var(--d); padding: 0 0.35rem;
 		border-radius: 999px; background: var(--vlak-hoog); border: 3px solid var(--lijn-sterk);
-		font-family: var(--letter-display); font-weight: 800; font-size: var(--maat-s);
+		font-family: var(--letter-display); font-weight: 700; font-size: var(--maat-s);
 	}
 </style>

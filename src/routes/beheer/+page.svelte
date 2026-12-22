@@ -43,7 +43,7 @@
 			<article class="kaart stapel krap">
 				<div class="rij uiteen">
 					<strong>{g.naam}{g.id === data.ik ? ' (jij)' : ''}</strong>
-					<span class="chip" class:volt={g.rol === 'beheerder'}>{g.rol}</span>
+					<span class="chip" class:oranje={g.rol === 'beheerder'}>{g.rol}</span>
 				</div>
 				<span class="klein gedempt">{g.email} · {g.trainingen} trainingen{g.laatst ? ` · laatst ${g.laatst}` : ''}</span>
 				{#if g.id !== data.ik}
@@ -59,5 +59,5 @@
 </main>
 
 <style>
-	.code { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-2xl); letter-spacing: 0.08em; }
+	.code { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700; font-size: var(--maat-2xl); letter-spacing: 0.08em; }
 </style>

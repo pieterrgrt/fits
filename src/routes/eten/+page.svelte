@@ -2,7 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
 	import Icoon from '#lib/Icoon.svelte';
-	import Ring from '#lib/Ring.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
+	import Meter from '#lib/Meter.svelte';
 	import { mooi, plusDagen, DAGEN, weekdag } from '#lib/datum.js';
 	import { getal } from '#lib/gewicht.js';
 
@@ -14,9 +15,9 @@
 	const dagNaam = $derived(isVandaag ? 'Vandaag' : data.datum === plusDagen(data.vandaag, -1) ? 'Gisteren' : `${DAGEN[weekdag(data.datum) - 1]} ${mooi(data.datum)}`);
 	const glazen = $derived(Math.max(8, Math.ceil(d.water / 250)));
 	const MACRO = $derived([
-		{ naam: 'Eiwit', g: t.eiwit, doel: d.eiwit[0], kleur: 'var(--amber)' },
-		{ naam: 'Koolh.', g: t.koolh, doel: d.koolh, kleur: 'var(--tekst-rustig)' },
-		{ naam: 'Vet', g: t.vet, doel: d.vet, kleur: 'var(--tekst-gedempt)' }
+		{ naam: 'Eiwit', g: t.eiwit, doel: d.eiwit[0] },
+		{ naam: 'Koolh.', g: t.koolh, doel: d.koolh },
+		{ naam: 'Vet', g: t.vet, doel: d.vet }
 	]);
 	// Eiwit verspreid over de dag: per moment 30 g of meer zet spieropbouw het best aan.
 	const EIWIT_MOMENT = 30;
@@ -45,24 +46,15 @@
 	</header>
 
 	<!-- Overzicht van de dag -->
-	<section class="kaart overzicht">
+	<section class="kast">
+	<div class="lcd overzicht">
 		<div class="kern">
-			<div class="stat zij"><span class="label">Gegeten</span><span class="waarde">{Math.round(t.kcal)}</span></div>
-			<Ring waarde={t.kcal / d.kcal} kleur="amber" grootte={150} dik={12}>
-				<div class="stapel krap" style="align-items: center; gap: 0; color: var(--tekst)">
-					<span class="groot-cijfer" style="font-size: 2.5rem">{Math.abs(over)}</span>
-					<span class="label">{over >= 0 ? 'kcal over' : 'kcal te veel'}</span>
-				</div>
-			</Ring>
-			<div class="stat zij"><span class="label">Doel</span><span class="waarde">{d.kcal}</span></div>
+			<div class="groot"><span>{over >= 0 ? 'Kcal over' : 'Kcal te veel'}</span><Cijfers tekst={Math.abs(over)} hoogte={64} plaatsen={4} label="{Math.abs(over)} {over >= 0 ? 'over' : 'te veel'}" /></div>
+			<dl><div><dt>Gegeten</dt><dd>{Math.round(t.kcal)}</dd></div><div><dt>Doel</dt><dd>{d.kcal}</dd></div></dl>
 		</div>
-		<div class="raster drie macros">
+		<div class="macros">
 			{#each MACRO as m}
-				<div class="stapel krap">
-					<span class="label">{m.naam}</span>
-					<div class="balk" style="--balk-kleur: {m.kleur}"><span style="--waarde: {Math.min(100, (m.g / m.doel) * 100)}%"></span></div>
-					<span class="klein tnum"><strong>{Math.round(m.g)}</strong><span class="gedempt"> / {m.doel} g</span></span>
-				</div>
+				<div><span>{m.naam}</span><Meter waarde={m.g / m.doel} /><span class="tnum"><strong>{Math.round(m.g)}</strong> / {m.doel} g</span></div>
 			{/each}
 		</div>
 		<div class="momenten rij" aria-label="Eiwitmomenten">
@@ -73,6 +65,7 @@
 			<span class="klein tnum"><strong>{momenten}</strong><span class="gedempt">/3–4</span></span>
 		</div>
 		{#if d.geschat}<p class="klein gedempt" style="margin:0">Doel geschat uit je gewicht. <a href="/eten/doelen">Stel je onderhoud in</a> voor een preciezer doel.</p>{/if}
+	</div>
 	</section>
 
 	{#if form?.fout}<p class="melding fout">{form.fout}</p>{/if}
@@ -149,11 +142,11 @@
 		<section class="kaart stapel">
 			<div class="rij uiteen">
 				<h2>Vasten</h2>
-				{#if data.vasten}<span class="chip lila">{data.vasten.doel_uren}:{24 - data.vasten.doel_uren}</span>{/if}
+				{#if data.vasten}<span class="chip blauw">{data.vasten.doel_uren}:{24 - data.vasten.doel_uren}</span>{/if}
 			</div>
 			{#if data.vasten}
 				<div class="rij" style="gap: var(--r-4)">
-					<Ring waarde={vastUren / data.vasten.doel_uren} kleur="lila" grootte={84} dik={8}><span class="tnum" style="font-weight: 800">{uurMin(vastUren)}</span></Ring>
+					<div class="lcd"><Cijfers tekst={uurMin(vastUren)} hoogte={36} label="{uurMin(vastUren)} uur gevast" /></div>
 					<div class="stapel krap">
 						<strong>{vastUren >= data.vasten.doel_uren ? 'Doel gehaald' : `Nog ${uurMin(data.vasten.doel_uren - vastUren)}`}</strong>
 						<span class="klein gedempt">Begonnen {new Date(data.vasten.begin).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</span>
@@ -179,11 +172,15 @@
 <style>
 	.datumbalk { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; }
 	.datumbalk .midden { align-items: center; text-align: center; }
-	.datumbalk .label { color: var(--amber); }
-	.overzicht { display: flex; flex-direction: column; gap: var(--r-5); padding: var(--r-5) var(--r-4); }
-	.kern { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--r-2); }
-	.zij { align-items: center; text-align: center; }
-	.zij .waarde { font-size: var(--maat-l); }
+	.datumbalk .label { color: var(--groen); }
+	.overzicht { display: flex; flex-direction: column; gap: var(--r-4); padding: var(--r-3) var(--r-4) var(--r-4); }
+	.kern { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--r-3); font-size: var(--maat-s); font-weight: 600; }
+	.kern .groot { display: grid; gap: 8px; }
+	dl { margin: 0; display: grid; gap: var(--r-1); text-align: right; }
+	dd { margin: 0; font-size: var(--maat-l); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+	.macros { display: grid; gap: var(--r-2); font-size: var(--maat-s); font-weight: 600; }
+	.macros > div { display: grid; grid-template-columns: 4rem 1fr 5.5rem; gap: var(--r-2); align-items: center; }
+	.macros > div > :last-child { text-align: right; }
 	.maaltijd { display: flex; flex-direction: column; gap: var(--r-2); }
 	.regels li { display: grid; grid-template-columns: 1fr auto 2rem; gap: var(--r-2); align-items: center; padding: var(--r-2) 0; }
 	.regel-link { text-decoration: none; min-width: 0; }
@@ -196,10 +193,10 @@
 	.water-knop { --knop-vlak: color-mix(in srgb, var(--water) 18%, var(--vlak-hoog)); }
 	.momenten { gap: var(--r-1); flex-wrap: wrap; }
 	.moment {
-		width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center;
+		width: 1.6rem; height: 1.6rem; border-radius: var(--hoek-s); display: grid; place-items: center;
 		font-size: var(--maat-xs); font-weight: 700; color: var(--tekst-gedempt);
 		box-shadow: inset 0 0 0 1.5px var(--lijn-sterk);
 	}
-	.moment.raak { background: var(--amber); color: var(--achtergrond); box-shadow: none; }
-	.eiwitraak { color: var(--amber); font-weight: 650; }
+	.moment.raak { background: var(--groen); color: var(--achtergrond); box-shadow: none; }
+	.eiwitraak { color: var(--groen); font-weight: 650; }
 </style>

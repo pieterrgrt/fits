@@ -58,7 +58,7 @@
 
 		{#if items.length}
 			<div class="kaart raster drie">
-				<div class="stat"><span class="label">Per portie</span><span class="waarde" style="color: var(--amber)">{Math.round(totaal.kcal / (porties || 1))}<small>kcal</small></span></div>
+				<div class="stat"><span class="label">Per portie</span><span class="waarde" style="color: var(--groen)">{Math.round(totaal.kcal / (porties || 1))}<small>kcal</small></span></div>
 				<div class="stat"><span class="label">Eiwit</span><span class="waarde">{Math.round(totaal.eiwit / (porties || 1))}<small>g</small></span></div>
 				<div class="stat"><span class="label">Totaal</span><span class="waarde">{Math.round(totaal.kcal)}<small>kcal</small></span></div>
 			</div>
@@ -75,5 +75,5 @@
 	.gram input { padding-right: 2.2rem; text-align: right; }
 	.gram span { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); font-size: var(--maat-xs); color: var(--tekst-gedempt); }
 	.kies { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: var(--r-2); cursor: pointer; }
-	.kies:focus-visible { outline: 2px solid var(--accent); }
+	.kies:focus-visible { outline: 3px solid var(--focus); }
 </style>

@@ -10,12 +10,12 @@
 <main class="app stapel">
 	<a class="knop stil klein" style="align-self: flex-start" href="/eten"><Icoon naam="terug" grootte={16} /> Eten</a>
 	<header class="paginakop">
-		<span class="label" style="color: var(--amber)">Uit je schema: eiwit 1,8–2 g/kg, +300–500 kcal</span>
+		<span class="label" style="color: var(--groen)">Uit je schema: eiwit 1,8–2 g/kg, +300–500 kcal</span>
 		<h1>Doelen eten</h1>
 	</header>
 
 	<div class="kaart raster vier">
-		<div class="stat"><span class="label">kcal</span><span class="waarde" style="color: var(--amber)">{d.kcal}</span></div>
+		<div class="stat"><span class="label">kcal</span><span class="waarde" style="color: var(--groen)">{d.kcal}</span></div>
 		<div class="stat"><span class="label">Eiwit</span><span class="waarde">{d.eiwit[0]}–{d.eiwit[1]}<small>g</small></span></div>
 		<div class="stat"><span class="label">Koolh.</span><span class="waarde">{d.koolh}<small>g</small></span></div>
 		<div class="stat"><span class="label">Vet</span><span class="waarde">{d.vet}<small>g</small></span></div>

@@ -17,7 +17,7 @@
 
 <main class="app stapel ruim">
 	<header class="paginakop">
-		<span class="label" style="color: var(--lila)">Slaap uit je iPhone en Apple Watch</span>
+		<span class="label" style="color: var(--blauw)">Slaap uit je iPhone en Apple Watch</span>
 		<h1>Apple Gezondheid</h1>
 		<p class="rustig">Apple Gezondheid heeft geen koppeling voor websites. Daarom stuurt een opdracht in de app <strong>Opdrachten</strong> (Shortcuts) elke ochtend je slaap van afgelopen nacht naar Fits. Eén keer instellen, daarna gaat het vanzelf.</p>
 	</header>
@@ -27,7 +27,7 @@
 		{#if data.laatste}
 			<p style="margin:0"><Icoon naam="vink" grootte={16} /> Laatst ontvangen: <strong>{getal(data.laatste.slaap)} uur</strong> op {mooi(data.laatste.datum, { dag: true })}.</p>
 			{#if fasen}
-				<div class="rij">{#each Object.entries(fasen) as [f, m]}<span class="chip lila">{FASE[f] ?? f} {Math.floor(m / 60)}:{String(m % 60).padStart(2, '0')}</span>{/each}</div>
+				<div class="rij">{#each Object.entries(fasen) as [f, m]}<span class="chip blauw">{FASE[f] ?? f} {Math.floor(m / 60)}:{String(m % 60).padStart(2, '0')}</span>{/each}</div>
 			{/if}
 		{:else}
 			<p class="rustig" style="margin:0">Nog niets ontvangen. Volg de stappen hieronder.</p>
@@ -110,9 +110,9 @@
 
 <style>
 	.stap {
-		width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; flex: none;
-		background: var(--lila); color: #0c0d10;
-		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800;
+		width: 2rem; height: 2rem; border-radius: var(--hoek-s); display: grid; place-items: center; flex: none;
+		background: var(--blauw); color: var(--op-kleur);
+		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700;
 	}
 	.stappen { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--r-3); }
 	.stappen li > span { display: block; color: var(--tekst-rustig); font-size: var(--maat-s); margin-top: 2px; }

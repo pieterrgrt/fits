@@ -62,7 +62,7 @@ self.addEventListener('fetch', (e) => {
 				if (bewaard) return bewaard;
 				if (v.mode === 'navigate') {
 					return new Response(
-						'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fits</title><body style="margin:0;font:16px system-ui;background:#0c0d10;color:#f3f2ec;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-size:22px">Geen verbinding</h1><p style="color:#b4b7bf">Deze pagina heb je nog niet eerder geopend op deze telefoon. Open Vandaag of je training; die staan wel bewaard.</p><p><a href="/" style="color:#d7ff3a">Naar Vandaag</a></p></div>',
+						'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fits</title><body style="margin:0;font:16px system-ui;background:#212427;color:#eceee8;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-size:22px">Geen verbinding</h1><p style="color:#cfd3ce">Deze pagina heb je nog niet eerder geopend op deze telefoon. Open Vandaag of je training; die staan wel bewaard.</p><p><a href="/" style="color:#ffb055">Naar Vandaag</a></p></div>',
 						{ headers: { 'content-type': 'text/html; charset=utf-8' } }
 					);
 				}

@@ -1,6 +1,5 @@
 <script>
-	import '@fontsource-variable/archivo/wdth.css';
-	import '@fontsource-variable/inter/wght.css';
+	import '@fontsource-variable/saira/wdth.css';
 	import '#lib/design/fits.css';
 	import { page } from '$app/state';
 	import Icoon from '#lib/Icoon.svelte';
@@ -15,7 +14,7 @@
 		{ href: '/logboek', naam: 'Logboek', icoon: 'logboek' },
 		{ href: '/meer', naam: 'Meer', icoon: 'meer' }
 	];
-	const MEER = ['/meer', '/zondag', '/doelen', '/cardio', '/account', '/beheer', '/uitleg', '/voeding', '/oefeningen', '/gezondheid'];
+	const MEER = ['/meer', '/zondag', '/doelen', '/cardio', '/account', '/beheer', '/uitleg', '/voeding', '/oefeningen', '/gezondheid', '/hardlopen', '/groei', '/fotos', '/ontwerp'];
 	const actief = (href) => {
 		const p = page.url.pathname;
 		if (href === '/') return p === '/' || p.startsWith('/training');

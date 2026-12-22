@@ -1,17 +1,18 @@
 <script>
 	import { enhance } from '$app/forms';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { wachtrij } from '#lib/training/wachtrij.svelte.js';
 	import Icoon from '#lib/Icoon.svelte';
 	import Figuur from '#lib/figuur/Figuur.svelte';
-	import SetRij from '#lib/training/SetRij.svelte';
+	import Rekenaar from '#lib/training/Rekenaar.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
 	import Rusttimer from '#lib/training/Rusttimer.svelte';
 	import VervangKeuze from '#lib/VervangKeuze.svelte';
 	import { oefening } from '#lib/oefeningen.js';
 	import { gewichtTekst, repsTekst, perGewicht, getal } from '#lib/gewicht.js';
 	import { mooi } from '#lib/datum.js';
-	import { schijvenPerKant, gebruiktStang } from '#lib/groei.js';
+	import { schijvenPerKant, gebruiktStang, e1rm } from '#lib/groei.js';
 
 	let { data, form } = $props();
 	let timer;
@@ -67,9 +68,25 @@
 		if (laatste) {
 			const i = items.findIndex((x) => x.id === it.id);
 			const nieuw = items.slice(i + 1).find((x) => x.gedaan.length < (x.sets_tijdelijk ?? x.sets));
-			if (nieuw) open = nieuw.id;
+			if (nieuw) {
+				open = nieuw.id;
+				// De volgende oefening bovenaan in beeld, onder de rusttimer.
+				tick().then(() => document.getElementById(`oef-${nieuw.id}`)?.scrollIntoView({ block: 'start' }));
+			}
 		}
 	}
+	// Welke set staat op de rekenmachine: de set die je op de bon aantikt, anders de eerste die nog niet gedaan is.
+	// Een set die nog op de telefoon wacht, telt als gedaan.
+	let gekozen = $state({}); // item-id → setnummer
+	const setLijst = (it, sets) =>
+		Array.from({ length: Math.max(sets, it.gedaan.length) }, (_, i) => {
+			const nr = i + 1;
+			const s = it.gedaan.find((x) => x.nr === nr);
+			const w = wachtrij.voor(data.training.id, it.id, nr);
+			// Hoger geschat maximum dan ooit op deze oefening: een record.
+			const record = !!s && it.oef?.meet !== 'sec' && it.beste > 0 && e1rm(s.gewicht, s.reps) > it.beste + 0.01;
+			return { nr, s, w, regel: w ? { gewicht: w.gewicht, reps: w.reps, rir: w.rir } : s, record };
+		});
 	const schijven = (it) => {
 		if (!it.slug || !gebruiktStang(it.slug) || it.eenheid !== 'kg' || !(it.gewicht > data.stang)) return null;
 		return schijvenPerKant(it.gewicht, data.stang);
@@ -80,21 +97,21 @@
 <header class="kop">
 	<a href="/" class="knop stil vierkant" aria-label="Terug naar vandaag"><Icoon naam="terug" /></a>
 	<div class="stapel krap midden">
-		<span class="label">{klaarAantal}/{items.length} oefeningen · {totaalSets} sets</span>
-		<strong class="display">{data.training.titel}</strong>
+		<h1>{data.training.titel}</h1>
+		<span class="label">{klaarAantal} van {items.length} oefeningen, {totaalSets} sets</span>
 	</div>
-	<span class="klok tnum" aria-label="Verstreken tijd">{verstreken}</span>
+	<span class="klok lcd"><Cijfers tekst={verstreken} hoogte={26} label="Verstreken tijd: {verstreken}" /></span>
 </header>
 
 <main class="app stapel">
 	{#if form?.fout}<p class="melding fout">{form.fout}</p>{/if}
 	{#if wachtend}
-		<p class="melding amber">{wachtend} {wachtend === 1 ? 'set staat' : 'sets staan'} op je telefoon en {wachtend === 1 ? 'gaat' : 'gaan'} naar de server zodra je bereik hebt.{#if wachtrij.bezig} Bezig…{/if}</p>
+		<p class="melding geel">{wachtend} {wachtend === 1 ? 'set staat' : 'sets staan'} op je telefoon en {wachtend === 1 ? 'gaat' : 'gaan'} naar de server zodra je bereik hebt.{#if wachtrij.bezig} Bezig…{/if}</p>
 	{/if}
 	{#if wachtrij.fout}<p class="melding fout">{wachtrij.fout}</p>{/if}
 
 	{#if data.training.licht}
-		<p class="melding lila"><span><strong>Lichte week.</strong> Zelfde gewichten, de helft van de sets, en hou in elke set 3 reps over. Zo herstellen je gewrichten en zenuwstelsel; volgende week ga je sterker verder.</span></p>
+		<p class="melding blauw"><span><strong>Lichte week.</strong> Zelfde gewichten, de helft van de sets, en hou in elke set 3 reps over. Zo herstellen je gewrichten en zenuwstelsel; volgende week ga je sterker verder.</span></p>
 	{/if}
 
 	{#if data.dag?.warmup}
@@ -117,9 +134,9 @@
 		{@const sets = it.sets_tijdelijk ?? it.sets}
 		{@const af = it.gedaan.length >= sets}
 		{@const sec = it.oef?.meet === 'sec'}
-		<section class="kaart oefening" class:af class:open={open === it.id}>
+		<section class="kaart oefening" id="oef-{it.id}" class:af class:open={open === it.id}>
 			<button class="koptekst" onclick={() => (open = open === it.id ? null : it.id)} aria-expanded={open === it.id}>
-				<span class="nummer" class:volt={af}>{#if af}<Icoon naam="vink" grootte={18} />{:else}{n + 1}{/if}</span>
+				<span class="nummer" class:oranje={af}>{#if af}<Icoon naam="vink" grootte={18} />{:else}{n + 1}{/if}</span>
 				<span class="stapel krap" style="gap: 2px; text-align: left">
 					<span class="naam">{it.wissel ? 'Wisselslot' : ''}{it.wissel && it.oef ? ' · ' : ''}{it.oef?.naam ?? ''}{#if it.uit}<span class="chip omlijnd uit">uit {it.uit}</span>{/if}</span>
 					<span class="klein gedempt">
@@ -149,6 +166,63 @@
 							{/each}
 						</div>
 					{:else}
+						{#if it.gewicht == null}
+							<p class="melding">Zoek je gewicht: begin licht en bouw per set op tot je in de eerste set ongeveer {it.reps_min} haalt. Zondag zet je dat gewicht vast.</p>
+						{:else if it.advies?.soort === 'zwaarder'}
+							<p class="melding"><span><strong>Klaar voor zwaarder.</strong> Zondag pas je het gewicht aan, niet nu in de gym.</span></p>
+						{/if}
+						{#if it.vervangt}
+							<form method="POST" action="?/terug" class="melding geel rij uiteen" use:enhance>
+								<span>Vandaag in plaats van <strong>{oefening(it.vervangt)?.naam}</strong>. Je schema blijft zoals het was.</span>
+								<input type="hidden" name="id" value={it.id} />
+								<button class="knop klein stil">Terugzetten</button>
+							</form>
+						{/if}
+						{#if it.notitie}<p class="klein gedempt" style="margin:0">{it.notitie}</p>{/if}
+
+						{#if schijven(it)}
+							{@const p = schijven(it)}
+							<p class="klein schijven" style="margin:0">
+								<span class="gedempt">Per kant op de stang van {getal(data.stang)} kg:</span>
+								{#each p as kg}<span class="schijf" style="--d: {0.9 + Math.sqrt(kg) * 0.18}rem">{getal(kg)}</span>{/each}
+							</p>
+						{/if}
+						{@const lijst = setLijst(it, sets)}
+						{@const klare = lijst.filter((x) => x.regel)}
+						{@const nr = gekozen[it.id] ?? lijst.find((x) => !x.regel)?.nr}
+						{#if nr}
+							{#key nr + '-' + (lijst[nr - 1]?.s?.id ?? 'x')}
+								<Rekenaar
+									training={data.training.id}
+									item={it}
+									{nr}
+									{sec}
+									totaal={lijst.length}
+									aantalGedaan={klare.length}
+									gedaan={lijst[nr - 1]?.s}
+									doelReps={it.doel[nr - 1]}
+									vorige={it.vorige?.sets[nr - 1]}
+									standaardGewicht={lijst[nr - 2]?.regel?.gewicht ?? standaard(it)}
+									onopgeslagen={(n) => {
+										delete gekozen[it.id];
+										rustNa(it, n);
+									}}
+								/>
+							{/key}
+						{/if}
+						{#if klare.length}
+							<ol class="bon" aria-label="Gedane sets">
+								{#each klare as x (x.nr)}
+									<li>
+										<button type="button" aria-pressed={nr === x.nr} onclick={() => (gekozen[it.id] = gekozen[it.id] === x.nr ? undefined : x.nr)}>
+											<span><span class="verborgen">Set </span>{x.nr}</span>
+											<strong>{x.regel.gewicht != null && x.regel.gewicht !== '' && Number(x.regel.gewicht) !== 0 ? `${typeof x.regel.gewicht === 'string' ? x.regel.gewicht : getal(x.regel.gewicht)} ${it.eenheid} × ` : ''}{x.regel.reps}{sec ? ' sec' : ''}</strong>
+											<span class="kant">{x.record ? 'record' : x.w ? 'op telefoon' : x.regel.rir != null && x.regel.rir !== '' ? `nog ${Number(x.regel.rir) >= 2 ? '2+' : x.regel.rir} over` : ''}<span class="verborgen">, aanpassen</span></span>
+										</button>
+									</li>
+								{/each}
+							</ol>
+						{/if}
 						<div class="rij uiteen info">
 							<div class="stapel krap" style="gap: 2px">
 								{#if it.vorige}
@@ -171,44 +245,6 @@
 								<a class="klein" href="/oefeningen/{it.slug}">Alles over {it.oef.kort} →</a>
 							</div>
 						{/if}
-
-						{#if schijven(it)}
-							{@const p = schijven(it)}
-							<p class="klein schijven" style="margin:0">
-								<span class="gedempt">Per kant op de stang van {getal(data.stang)} kg:</span>
-								{#each p as kg}<span class="schijf" style="--d: {0.9 + Math.sqrt(kg) * 0.18}rem">{getal(kg)}</span>{/each}
-							</p>
-						{/if}
-
-						{#if it.gewicht == null}
-							<p class="melding">Zoek je gewicht: begin licht en bouw per set op tot je in de eerste set ongeveer {it.reps_min} haalt. Zondag zet je dat gewicht vast.</p>
-						{:else if it.advies?.soort === 'zwaarder'}
-							<p class="melding"><span><strong>Klaar voor zwaarder.</strong> Zondag pas je het gewicht aan, niet nu in de gym.</span></p>
-						{/if}
-						{#if it.vervangt}
-							<form method="POST" action="?/terug" class="melding amber rij uiteen" use:enhance>
-								<span>Vandaag in plaats van <strong>{oefening(it.vervangt)?.naam}</strong>. Je schema blijft zoals het was.</span>
-								<input type="hidden" name="id" value={it.id} />
-								<button class="knop klein stil">Terugzetten</button>
-							</form>
-						{/if}
-						{#if it.notitie}<p class="klein gedempt" style="margin:0">{it.notitie}</p>{/if}
-
-						<div>
-							{#each Array.from({ length: Math.max(sets, it.gedaan.length) }, (_, i) => i + 1) as nr (nr + '-' + (it.gedaan.find((s) => s.nr === nr)?.id ?? 'x'))}
-								<SetRij
-									training={data.training.id}
-									item={it}
-									{nr}
-									{sec}
-									gedaan={it.gedaan.find((s) => s.nr === nr)}
-									doelReps={it.doel[nr - 1]}
-									beste={it.beste}
-									standaardGewicht={it.gedaan.find((s) => s.nr === nr - 1)?.gewicht ?? standaard(it)}
-									onopgeslagen={() => rustNa(it, nr)}
-								/>
-							{/each}
-						</div>
 						<p class="klein gedempt" style="margin:0">
 							Rust {it.oef.rust[0]}{it.oef.rust[0] !== it.oef.rust[1] ? '–' + it.oef.rust[1] : ''} sec ·
 							{it.oef.soort === 'compound' ? 'altijd 1–2 reps over, ook in de laatste set' : 'laatste set mag tot 0 over'}
@@ -228,7 +264,7 @@
 				wachtrij.verstuur();
 			}
 		}}>
-			{#if afrondFout}<p class="melding amber" style="margin:0">{afrondFout}</p>{/if}
+			{#if afrondFout}<p class="melding geel" style="margin:0">{afrondFout}</p>{/if}
 			<label class="veld"><span>Gedaan op</span><input type="date" name="datum" value={data.training.datum} min={data.vroegst} max={data.vandaag} required /><small>Voer je een training van een andere dag in? Kies die dag.</small></label>
 			<label class="veld"><span>Notitie</span><textarea name="notitie" placeholder="Bv. bench bovenkant gehaald → zondag naar 52,5"></textarea></label>
 			<fieldset class="stapel krap tweeuur">
@@ -261,19 +297,32 @@
 		display: grid;
 		grid-template-columns: 2.75rem 1fr auto;
 		align-items: center;
-		gap: var(--r-3);
-		padding: var(--r-3) var(--r-4);
-		background: color-mix(in srgb, var(--achtergrond) 85%, transparent);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
-		border-bottom: 1px solid var(--lijn);
+		gap: var(--r-2);
+		padding: calc(var(--r-2) + env(safe-area-inset-top)) var(--r-4) var(--r-2) var(--r-2);
+		background: var(--achtergrond);
+		border-bottom: 2px solid var(--lijn-sterk);
 	}
-	.kop .midden { align-items: center; text-align: center; }
-	.kop .display { font-size: var(--maat-l); }
-	.klok { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-l); color: var(--accent-tekst); min-width: 3.5rem; text-align: right; }
+	.kop .midden { gap: 1px; }
+	.kop h1 { font-size: var(--maat-l); }
+	.klok { padding: 9px 10px 7px; }
+	/* Bon uit de printer: wat je al gedaan hebt. Tik op een regel om hem te verbeteren. */
+	.bon {
+		list-style: none; margin: calc(-1 * var(--r-4) - 2px) var(--r-5) 0; padding: var(--r-3) 0 10px;
+		background: var(--papier); color: var(--papier-inkt);
+		--focus: var(--papier-inkt);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 96% 100%, 92% calc(100% - 6px), 88% 100%, 84% calc(100% - 6px), 80% 100%, 76% calc(100% - 6px), 72% 100%, 68% calc(100% - 6px), 64% 100%, 60% calc(100% - 6px), 56% 100%, 52% calc(100% - 6px), 48% 100%, 44% calc(100% - 6px), 40% 100%, 36% calc(100% - 6px), 32% 100%, 28% calc(100% - 6px), 24% 100%, 20% calc(100% - 6px), 16% 100%, 12% calc(100% - 6px), 8% 100%, 4% calc(100% - 6px), 0 100%);
+	}
+	.bon button {
+		appearance: none; border: 0; background: none; color: inherit; font: inherit; font-size: var(--maat-s); font-variant-numeric: tabular-nums;
+		display: grid; grid-template-columns: 1.25rem 1fr auto; gap: var(--r-2); align-items: center; width: 100%; min-height: 2.75rem; padding: 0 var(--r-3); text-align: left; cursor: pointer;
+	}
+	.bon li + li { border-top: 1px dashed #a5a8a2; }
+	.bon button:focus-visible { outline-offset: -4px; }
+	.bon button[aria-pressed='true'] { background: var(--papier-inkt); color: var(--papier); }
+	.bon strong { font-size: var(--maat-m); }
 	.app { padding-top: var(--r-4); padding-bottom: 8rem; }
-	.oefening { padding: 0; overflow: hidden; }
-	.oefening.af:not(.open) { opacity: 0.72; }
+	.oefening { padding: 0; overflow: hidden; scroll-margin-top: calc(4.75rem + env(safe-area-inset-top)); }
+	.oefening.af:not(.open) { background: transparent; }
 	.koptekst {
 		all: unset;
 		box-sizing: border-box;
@@ -282,19 +331,20 @@
 		grid-template-columns: 2.25rem 1fr auto;
 		gap: var(--r-3);
 		align-items: center;
-		padding: var(--r-4);
+		padding: var(--r-3) var(--r-4);
 		cursor: pointer;
 	}
-	.koptekst:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+	.koptekst:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
 	.nummer {
-		width: 2.25rem; height: 2.25rem; border-radius: 50%;
+		width: 2.25rem; height: 2.25rem; border-radius: var(--hoek-s);
 		display: grid; place-items: center;
 		background: var(--vlak-hoog);
-		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800;
+		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700;
 	}
-	.nummer.volt { background: var(--accent); color: var(--op-accent); }
+	.nummer.oranje { background: var(--accent); color: var(--op-accent); }
 	.naam { font-weight: 700; }
-	.inhoud { padding: 0 var(--r-4) var(--r-4); }
+	.inhoud { padding: 0 var(--r-2) var(--r-3); }
+	.inhoud > :global(:not(.kast, .bon, .uitleg)) { margin-inline: var(--r-2) !important; }
 	.info { align-items: flex-start; }
 	.uitleg { display: grid; gap: var(--r-3); }
 	.stappen { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--r-1); color: var(--tekst-rustig); }
@@ -305,7 +355,7 @@
 	.schijf {
 		display: inline-grid; place-items: center; min-width: var(--d); height: var(--d); padding: 0 0.3rem;
 		border-radius: 999px; background: var(--vlak-hoog); border: 2px solid var(--lijn-sterk);
-		font-family: var(--letter-display); font-weight: 800; font-size: var(--maat-xs);
+		font-family: var(--letter-display); font-weight: 700; font-size: var(--maat-xs);
 	}
 	.tweeuur { border: 0; padding: 0; margin: 0; }
 	.tweeuur .vinkje { align-items: flex-start; }

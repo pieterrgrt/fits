@@ -71,7 +71,7 @@
 			{#if t.strava_id}
 				<a class="knop omlijnd" href="https://www.strava.com/activities/{t.strava_id}" target="_blank" rel="noopener">Bekijk op Strava ↗</a>
 			{:else if data.strava.schrijven}
-				<form method="POST" action="?/strava" use:enhance><button class="knop koraal-knop"><Icoon naam="omhoog" grootte={18} /> Zet op Strava</button></form>
+				<form method="POST" action="?/strava" use:enhance><button class="knop rood-knop"><Icoon naam="omhoog" grootte={18} /> Zet op Strava</button></form>
 			{:else}
 				<a class="knop omlijnd" href="/strava/koppel?schrijven=1">Strava: ook trainingen plaatsen</a>
 			{/if}
@@ -97,5 +97,5 @@
 <style>
 	.naam { font-weight: 600; text-decoration: none; }
 	.datum { align-items: flex-end; }
-	.koraal-knop { --knop-vlak: var(--koraal); --knop-tekst: #160604; }
+	.rood-knop { --knop-vlak: var(--rood); --knop-tekst: var(--op-kleur); }
 </style>

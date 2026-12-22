@@ -25,7 +25,7 @@
 		<h1>{o.naam}</h1>
 	</header>
 
-	<section class="kaart buhne">
+	<section class="kast">
 		<Figuur anim={o.anim} label={o.naam} />
 	</section>
 
@@ -97,13 +97,13 @@
 </main>
 
 <style>
-	.buhne { padding: var(--r-5); background: radial-gradient(120% 80% at 50% 100%, var(--accent-tint), transparent 60%), var(--vlak); }
+	
 	.stappen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--r-3); }
 	.stappen li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--r-3); align-items: start; }
 	.stappen .nr {
-		width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+		width: 2rem; height: 2rem; border-radius: var(--hoek-s); display: grid; place-items: center;
 		background: var(--accent-tint); color: var(--accent-tekst);
-		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800;
+		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700;
 	}
 	.punten { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--r-1); color: var(--tekst-rustig); font-size: var(--maat-s); }
 	.spieren { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr; gap: var(--r-4); align-items: center; }

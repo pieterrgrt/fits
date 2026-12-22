@@ -1,6 +1,6 @@
 <script>
 	// Lijngrafiek door de tijd. punten: [{ datum, waarde, tekst, record? }]; records zijn gevulde punten.; tekst verschijnt bij aanwijzen.
-	let { punten = [], hoogte = 140, onderschrift = '', kleur = 'var(--grafiek)', decimalen = 0 } = $props();
+	let { punten = [], hoogte = 140, onderschrift = '', decimalen = 0 } = $props();
 	const B = 320;
 	const marge = { l: 30, r: 8, b: 18, t: 10 };
 	const waarden = $derived(punten.map((p) => p.waarde));
@@ -13,7 +13,7 @@
 	let actief = $state(null);
 </script>
 
-<figure class="verloop" style="--k: {kleur}">
+<figure class="verloop lcd">
 	<svg viewBox="0 0 {B} {hoogte}" role="img" aria-label={onderschrift}>
 		{#each [lo, (lo + hi) / 2, hi] as v}
 			<line x1={marge.l} x2={B - marge.r} y1={y(v)} y2={y(v)} class="raster" />
@@ -33,9 +33,9 @@
 	.verloop { margin: 0; display: grid; gap: var(--r-2); }
 	svg { width: 100%; height: auto; overflow: visible; }
 	.raster { stroke: var(--lijn); stroke-width: 1; }
-	.as { fill: var(--tekst-gedempt); font-size: 9px; text-anchor: end; font-family: var(--letter-tekst); }
-	.lijn { fill: none; stroke: var(--k); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-	.vlak { fill: color-mix(in srgb, var(--k) 14%, transparent); }
-	.punt { fill: var(--achtergrond); stroke: var(--k); stroke-width: 2; cursor: pointer; }
-	.punt.record { fill: var(--k); }
+	.as { fill: var(--tekst-gedempt); font-size: 10.5px; font-weight: 600; text-anchor: end; font-family: var(--letter-tekst); }
+	.lijn { fill: none; stroke: var(--lcd-inkt); stroke-width: 2.5; stroke-linejoin: miter; }
+	.vlak { fill: color-mix(in srgb, var(--lcd-inkt) 14%, transparent); }
+	.punt { fill: var(--achtergrond); stroke: var(--lcd-inkt); stroke-width: 2; cursor: pointer; }
+	.punt.record { fill: var(--lcd-inkt); }
 </style>

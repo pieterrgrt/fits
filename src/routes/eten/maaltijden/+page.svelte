@@ -8,7 +8,7 @@
 <main class="app stapel">
 	<a class="knop stil klein" style="align-self: flex-start" href="/eten"><Icoon naam="terug" grootte={16} /> Eten</a>
 	<header class="paginakop">
-		<span class="label" style="color: var(--amber)">Vaste maaltijden en recepten</span>
+		<span class="label" style="color: var(--groen)">Vaste maaltijden en recepten</span>
 		<h1>Mijn maaltijden</h1>
 		<p class="rustig">Met één tik in je dagboek. Een recept maak je voor meerdere porties; je eet er dan één (of anderhalf) van.</p>
 	</header>

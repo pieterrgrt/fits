@@ -105,8 +105,9 @@
 	<a href="/schema" class="knop stil klein" style="align-self: flex-start"><Icoon naam="terug" grootte={16} /> Schema</a>
 	<header class="paginakop">
 		<span class="label">{DAGEN[d.weekdag - 1]}</span>
-		<h1>{d.titel}{#if d.focus}<span class="accent"> · {d.focus}</span>{/if}</h1>
-		{#if d.warmup}<p class="rustig"><Icoon naam="vlam" grootte={16} /> {d.warmup.tekst}</p>{/if}
+		<h1>{d.titel}</h1>
+		{#if d.focus}<p style="margin: 0; font-weight: 600">{d.focus}</p>{/if}
+		{#if d.warmup}<p class="rustig" style="margin: 0">Warming-up: {d.warmup.tekst}</p>{/if}
 		{#if d.alternatief}<p class="klein gedempt">{d.alternatief}</p>{/if}
 	</header>
 	{#if form?.fout}<p class="melding fout">{form.fout}</p>{/if}
@@ -138,7 +139,7 @@
 			</div>
 
 			{#if ['zwaarder', 'falen', 'wacht', 'set-minder', 'vervang'].includes(it.advies?.soort)}
-				<p class="melding" class:amber={it.advies.soort === 'vervang' || it.advies.soort === 'set-minder'}>{it.advies.tekst}</p>
+				<p class="melding" class:geel={it.advies.soort === 'vervang' || it.advies.soort === 'set-minder'}>{it.advies.tekst}</p>
 			{/if}
 
 			<div class="rij acties">
@@ -242,16 +243,16 @@
 		border-radius: var(--hoek-s);
 	}
 	.greep:hover { color: var(--tekst); }
-	.greep:focus-visible { outline: 2px solid var(--accent); }
+	.greep:focus-visible { outline: 3px solid var(--focus); }
 	.sleept, .sleept * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-	.item.gesleept { position: relative; z-index: 5; border-color: var(--accent); box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6); transition: none; }
+	.item.gesleept { position: relative; z-index: 5; border-color: var(--tekst); box-shadow: 0 0 0 2px var(--tekst); transition: none; }
 	.sleept .item:not(.gesleept) { transition: transform var(--gewoon) var(--veer); }
 	.pijlen { display: flex; flex-direction: column; gap: var(--r-1); }
-	.pijlen .knop { width: 2.5rem; min-height: 2.5rem; }
+	.pijlen .knop { min-height: 2.75rem; }
 	.omlaag :global(svg) { transform: rotate(180deg); }
 	.leeg-mini { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--tekst-gedempt); }
 	.acties:empty { display: none; }
-	.mini { width: 5.5rem; background: var(--vlak-hoog); border-radius: var(--hoek-m); padding: 2px; }
+	.mini { width: 5.5rem; }
 	.bewerk { padding-top: var(--r-4); border-top: 1px solid var(--lijn); }
 	.opties { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--r-1); max-height: 16rem; overflow: auto; }
 </style>

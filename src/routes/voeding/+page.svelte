@@ -30,20 +30,20 @@
 	<section class="stapel">
 		<div class="rij uiteen"><h2>Afgelopen 7 dagen</h2><a class="klein" href="/eten/doelen">Doelen</a></div>
 		<div class="raster twee">
-			<div class="kaart stat"><span class="label">Eiwitdoel gehaald</span><span class="waarde" style="color: var(--amber)">{eiwitDagen}<small>/7 dagen</small></span><span class="klein gedempt">gem. {gem(week, 'eiwit') ? Math.round(gem(week, 'eiwit')) : '–'} g · doel {d.eiwit[0]}+</span></div>
-			<div class="kaart stat"><span class="label">Calorieën op doel</span><span class="waarde" style="color: var(--amber)">{kcalDagen}<small>/7 dagen</small></span><span class="klein gedempt">gem. {gem(week, 'kcal') ? Math.round(gem(week, 'kcal')) : '–'} · doel {d.bereik[0]}–{d.bereik[1]}</span></div>
-			<div class="kaart stat"><span class="label">8+ uur slaap</span><span class="waarde" style="color: var(--lila)">{slaapNachten}<small>/7 nachten</small></span><span class="klein gedempt">gem. {gem(week, 'slaap') ? getal(Math.round(gem(week, 'slaap') * 10) / 10) : '–'} u</span></div>
+			<div class="kaart stat"><span class="label">Eiwitdoel gehaald</span><span class="waarde" style="color: var(--groen)">{eiwitDagen}<small>/7 dagen</small></span><span class="klein gedempt">gem. {gem(week, 'eiwit') ? Math.round(gem(week, 'eiwit')) : '–'} g · doel {d.eiwit[0]}+</span></div>
+			<div class="kaart stat"><span class="label">Calorieën op doel</span><span class="waarde" style="color: var(--groen)">{kcalDagen}<small>/7 dagen</small></span><span class="klein gedempt">gem. {gem(week, 'kcal') ? Math.round(gem(week, 'kcal')) : '–'} · doel {d.bereik[0]}–{d.bereik[1]}</span></div>
+			<div class="kaart stat"><span class="label">8+ uur slaap</span><span class="waarde" style="color: var(--blauw)">{slaapNachten}<small>/7 nachten</small></span><span class="klein gedempt">gem. {gem(week, 'slaap') ? getal(Math.round(gem(week, 'slaap') * 10) / 10) : '–'} u</span></div>
 			<div class="kaart stat"><span class="label">Water</span><span class="waarde" style="color: var(--water)">{gem(week, 'water') ? getal(Math.round(gem(week, 'water') / 100) / 10) : '–'}<small>L gem.</small></span><span class="klein gedempt">doel {getal(d.water / 1000)} L</span></div>
 		</div>
 	</section>
 
 	<section class="stapel" id="trend">
-		<div class="rij uiteen"><h2>Gewicht</h2>{#if toename != null}<span class="chip" class:volt={toename > 0}>{toename > 0 ? '+' : ''}{getal(toename)} kg</span>{/if}</div>
+		<div class="rij uiteen"><h2>Gewicht</h2>{#if toename != null}<span class="chip" class:oranje={toename > 0}>{toename > 0 ? '+' : ''}{getal(toename)} kg</span>{/if}</div>
 		{#if data.trend}
 			{@const t = data.trend}
 			<div class="kaart stapel">
 				<div class="raster twee">
-					<div class="stat"><span class="label">Trend (3 weken)</span><span class="waarde" class:volt={t.perWeek >= 0.1 && t.perWeek <= 0.4}>{t.perWeek > 0 ? '+' : ''}{getal(t.perWeek)}<small> kg/week</small></span></div>
+					<div class="stat"><span class="label">Trend (3 weken)</span><span class="waarde" class:oranje={t.perWeek >= 0.1 && t.perWeek <= 0.4}>{t.perWeek > 0 ? '+' : ''}{getal(t.perWeek)}<small> kg/week</small></span></div>
 					<div class="stat"><span class="label">Gemiddeld 7 dagen</span><span class="waarde">{t.gemiddeld != null ? getal(t.gemiddeld) : '–'}<small> kg</small></span></div>
 				</div>
 				<p class="klein" style="margin:0">{t.advies.tekst} <span class="gedempt">Doel: ongeveer 0,2 kg per week. Eén weging zegt weinig (water, eten); de trend over {t.metingen} wegingen wel.</span></p>
@@ -75,11 +75,11 @@
 						<a href="/eten?datum={r.datum}" class="klein gedempt">{mooi(r.datum, { dag: true })}</a>
 						<div class="stapel krap">
 							<div class="regel">
-								<div class="balk" style="--balk-kleur: var(--amber)"><span style="--waarde: {r.eiwit ? Math.min(100, (r.eiwit / d.eiwit[0]) * 100) : 0}%"></span></div>
+								<div class="balk" style="--balk-kleur: var(--groen)"><span style="--waarde: {r.eiwit ? Math.min(100, (r.eiwit / d.eiwit[0]) * 100) : 0}%"></span></div>
 								<span class="klein tnum">{r.eiwit != null ? Math.round(r.eiwit) + ' g' : '–'}</span>
 							</div>
 							<div class="regel">
-								<div class="balk" style="--balk-kleur: var(--lila)"><span style="--waarde: {r.slaap ? Math.min(100, (r.slaap / 8) * 100) : 0}%"></span></div>
+								<div class="balk" style="--balk-kleur: var(--blauw)"><span style="--waarde: {r.slaap ? Math.min(100, (r.slaap / 8) * 100) : 0}%"></span></div>
 								<span class="klein tnum">{r.slaap != null ? getal(r.slaap) + ' u' : '–'}</span>
 							</div>
 							{#if r.fasen && Object.keys(r.fasen).some((f) => FASE[f])}
@@ -91,7 +91,7 @@
 				{/each}
 			</ul>
 		</div>
-		<p class="klein gedempt"><span style="color: var(--amber)">■</span> eiwit t.o.v. {d.eiwit[0]} g · <span style="color: var(--lila)">■</span> slaap t.o.v. 8 uur</p>
+		<p class="klein gedempt"><span style="color: var(--groen)">■</span> eiwit t.o.v. {d.eiwit[0]} g · <span style="color: var(--blauw)">■</span> slaap t.o.v. 8 uur</p>
 	</section>
 
 	<a class="kaart rij uiteen" href="/gezondheid" style="text-decoration: none">
@@ -105,5 +105,5 @@
 	.dag a { text-decoration: none; }
 	.regel { display: grid; grid-template-columns: 1fr 2.75rem; gap: var(--r-2); align-items: center; }
 	.kcal { text-align: right; line-height: 1.2; }
-	.stat .waarde.volt { color: var(--accent-tekst); }
+	.stat .waarde.oranje { color: var(--accent-tekst); }
 </style>
