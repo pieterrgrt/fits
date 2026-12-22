@@ -56,5 +56,5 @@
 	.filters { display: flex; gap: var(--r-1); overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 	.bib { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
 	.oef { display: flex; flex-direction: column; gap: var(--r-1); }
-	.beeld { background: var(--vlak-hoog); border-radius: var(--hoek-m); padding: var(--r-2); margin-bottom: var(--r-2); }
+	.beeld { margin-bottom: var(--r-2); }
 </style>

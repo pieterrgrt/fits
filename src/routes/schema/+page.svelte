@@ -25,7 +25,7 @@
 			{#if d.items.length}
 				<div class="chips">
 					{#each d.items as it}
-						<span class="chip" class:volt={it.wissel}>{it.wissel ? '⇄ ' : ''}{it.kort ?? 'wisselslot'}{#if it.gewicht}<span class="gedempt"> · {gewichtTekst(it, { eenheid: false })}</span>{/if}</span>
+						<span class="chip" class:oranje={it.wissel}>{it.wissel ? '⇄ ' : ''}{it.kort ?? 'wisselslot'}{#if it.gewicht}<span class="gedempt"> · {gewichtTekst(it, { eenheid: false })}</span>{/if}</span>
 					{/each}
 				</div>
 			{/if}

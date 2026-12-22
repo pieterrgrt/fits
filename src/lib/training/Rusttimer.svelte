@@ -1,11 +1,12 @@
 <script>
-	// Rusttimer onderin beeld. Start na elke gelogde set; trilt en piept als de rust erop zit.
+	// Rusttimer bovenin beeld, over de kop van de training heen; zo blijven de toetsen vrij. Start na elke gelogde set; trilt en piept als de rust erop zit.
 	// De tijd telt vanaf de klok, niet per tik: zet je de app even weg of gaat je scherm uit, dan klopt hij
 	// als je terugkomt. Hij overleeft ook herladen (bewaard op de telefoon).
 	// Staan meldingen aan, dan krijg je ook een melding als de app op de achtergrond is.
 	// Staan ze nog uit, dan kun je ze hier aanzetten (of op Account); "Niet nu" onthoudt de telefoon.
 	import { onMount } from 'svelte';
-	import Icoon from '#lib/Icoon.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
+	import Meter from '#lib/Meter.svelte';
 	import { rustMelding, stopRustMelding, ondersteund, staatAan, zetAan } from '#lib/meldingen.js';
 
 	let { seconden = $bindable(0), totaal = 90, bereik = '', onklaar } = $props();
@@ -122,17 +123,14 @@
 </script>
 
 {#if einde && over > 0}
-	<div class="timer" role="timer" aria-live="off">
-		<div class="voortgang" style="--f: {1 - over / totaal}"></div>
+	<div class="timer kast" role="timer" aria-live="off">
 		<div class="inhoud">
-			<div class="stapel krap" style="gap: 0">
-				<span class="label">Rust {bereik}</span>
-				<span class="tijd">{mm(over)}</span>
+			<div class="lcd scherm">
+				<Cijfers tekst={mm(over)} hoogte={34} label="Nog {mm(over)} rust" />
+				<span class="zij"><span class="klein">Rust {bereik}</span><Meter waarde={over / totaal} blokjes={16} /></span>
 			</div>
-			<div class="rij">
-				<button class="knop klein omlijnd" onclick={() => erbij(15)}>+15</button>
-				<button class="knop klein primair" onclick={stop}>Door <Icoon naam="pijl" grootte={16} /></button>
-			</div>
+			<button class="knop" onclick={() => erbij(15)} aria-label="15 seconden erbij">+15</button>
+			<button class="knop primair" onclick={stop}>Door</button>
 		</div>
 		{#if aanbod}
 			<div class="aanbod">
@@ -149,21 +147,17 @@
 <style>
 	.timer {
 		position: fixed;
-		left: 50%;
-		bottom: calc(var(--r-4) + env(safe-area-inset-bottom));
-		transform: translateX(-50%);
-		width: min(calc(100% - 2rem), 26rem);
+		inset: 0 0 auto;
 		z-index: 30;
-		border-radius: var(--hoek-l);
-		background: var(--vlak-hoog);
-		border: 1px solid var(--lijn-sterk);
-		box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.8);
-		overflow: hidden;
+		border-radius: 0 0 var(--hoek-kast) 0;
+		padding: calc(var(--r-2) + env(safe-area-inset-top)) var(--r-2) var(--r-2);
 		animation: in var(--gewoon) var(--veer);
 	}
-	.voortgang { position: absolute; inset: 0; background: var(--accent-tint); transform-origin: left; transform: scaleX(var(--f)); transition: transform 250ms linear; }
-	.inhoud { position: relative; display: flex; justify-content: space-between; align-items: center; padding: var(--r-3) var(--r-4); }
-	.aanbod { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--r-3); padding: var(--r-2) var(--r-4) var(--r-3); border-top: 1px solid var(--lijn-sterk); }
-	.tijd { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-2xl); line-height: 1; font-variant-numeric: tabular-nums; }
-	@keyframes in { from { transform: translate(-50%, 20px); opacity: 0; } }
+	.inhoud { display: grid; grid-template-columns: minmax(0, 1fr) 3.25rem 4.25rem; gap: var(--r-2); align-items: center; max-width: var(--breedte-app); margin-inline: auto; }
+	.inhoud .knop { padding: 0; }
+	.scherm { display: flex; gap: var(--r-3); align-items: center; padding: 10px 10px 8px; }
+	.zij { flex: 1; min-width: 0; display: grid; gap: 4px; line-height: 1.1; font-weight: 600; white-space: nowrap; overflow: hidden; }
+	.aanbod { display: flex; justify-content: space-between; align-items: center; gap: var(--r-3); padding-top: var(--r-2); max-width: var(--breedte-app); margin-inline: auto; }
+	.aanbod .rij { flex-wrap: nowrap; gap: var(--r-2); }
+	@keyframes in { from { transform: translateY(-100%); } }
 </style>

@@ -76,7 +76,7 @@
 <main class="app stapel">
 	<header class="rij uiteen">
 		<a class="knop stil klein" href="/eten?datum={data.datum}"><Icoon naam="terug" grootte={16} /> Eten</a>
-		<span class="chip amber">{maaltijdNaam}</span>
+		<span class="chip groen">{maaltijdNaam}</span>
 	</header>
 
 	{#if scannen}

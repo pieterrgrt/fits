@@ -42,12 +42,12 @@
 	.band { position: absolute; top: 0; bottom: 0; background: var(--accent-tint); border-radius: 2px; }
 	.vulling { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--hoek-rond); }
 	.vulling.goed { background: var(--grafiek); }
-	.vulling.weinig { background: var(--amber); }
-	.vulling.veel { background: var(--lila); }
-	.gemist { position: absolute; top: 0; bottom: 0; border-radius: 0 var(--hoek-rond) var(--hoek-rond) 0; background: repeating-linear-gradient(-45deg, var(--amber) 0 2px, transparent 2px 5px); opacity: 0.7; }
+	.vulling.weinig { background: var(--geel); }
+	.vulling.veel { background: var(--blauw); }
+	.gemist { position: absolute; top: 0; bottom: 0; border-radius: 0 var(--hoek-rond) var(--hoek-rond) 0; background: repeating-linear-gradient(-45deg, var(--geel) 0 2px, transparent 2px 5px); opacity: 0.7; }
 	.plan { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--tekst); border-radius: 1px; }
 	.getal { text-align: right; font-size: var(--maat-s); }
 	.uitleg { margin: var(--r-2) 0 0; }
-	.arcering { display: inline-block; width: 0.9em; height: 0.7em; vertical-align: -1px; background: repeating-linear-gradient(-45deg, var(--amber) 0 2px, transparent 2px 5px); }
+	.arcering { display: inline-block; width: 0.9em; height: 0.7em; vertical-align: -1px; background: repeating-linear-gradient(-45deg, var(--geel) 0 2px, transparent 2px 5px); }
 	.streep { display: inline-block; width: 2px; height: 0.8em; background: var(--tekst); vertical-align: -1px; margin-right: 2px; }
 </style>

@@ -71,7 +71,7 @@
 	video { width: 100%; height: 100%; object-fit: cover; }
 	.kader {
 		position: absolute; inset: 28% 12%;
-		border: 3px solid var(--volt); border-radius: var(--hoek-m);
+		border: 3px solid var(--oranje); border-radius: var(--hoek-m);
 		box-shadow: 0 0 0 999px rgb(0 0 0 / 0.35);
 	}
 </style>

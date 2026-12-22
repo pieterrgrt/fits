@@ -2,7 +2,8 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Icoon from '#lib/Icoon.svelte';
-	import Ring from '#lib/Ring.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
+	import Meter from '#lib/Meter.svelte';
 	import { DAGEN, DAGEN_KORT, mooi, weeknummer, weekdag, hoeLang, plusDagen } from '#lib/datum.js';
 	import { gewichtTekst, getal } from '#lib/gewicht.js';
 	import { MANIEREN } from '#lib/weekplan.js';
@@ -23,6 +24,8 @@
 	// Weinig tijd: kies bij de start een kortere versie (0 = alles).
 	let tijd = $state(0);
 	const kort = $derived(data.korter.find((k) => k.minuten === tijd));
+	const aantalOef = $derived(data.dag?.items?.filter((it) => setsVan(it) > 0).length ?? 0);
+	const aantalSets = $derived(data.dag?.items?.reduce((a, it) => a + setsVan(it), 0) ?? 0);
 	const setsVan = (it) => (kort ? (kort.perItem[it.id] ?? 0) : (it.sets_tijdelijk ?? it.sets));
 
 	// Andere training vandaag: welke, en wat er met de rest van de week gebeurt.
@@ -89,14 +92,15 @@
 
 <main class="app stapel ruim">
 	<header class="paginakop">
-		<span class="label">{DAGEN[wd - 1]} {mooi(data.datum)} · week {weeknummer(data.datum)}</span>
+		<span class="label">{DAGEN[wd - 1]} {mooi(data.datum)}, week {weeknummer(data.datum)}</span>
 		{#if page.url.searchParams.has('welkom')}
 			<h1>Welkom, {page.data.gebruiker.naam.split(' ')[0]}</h1>
 			<p class="rustig">Je schema staat klaar met je startgewichten. Vul hieronder je lichaamsgewicht in, dan rekent Fits je eiwit uit.</p>
 		{:else if data.dag?.soort === 'rust'}
 			<h1>Rustdag</h1>
 		{:else}
-			<h1>{data.dag?.titel ?? 'Vrij'}<span class="accent"> · {data.dag?.focus}</span></h1>
+			<h1>{data.dag?.titel ?? 'Vrij'}</h1>
+			{#if data.dag?.focus}<p class="focus">{data.dag.focus}</p>{/if}
 		{/if}
 	</header>
 
@@ -114,16 +118,32 @@
 			<span class="rij">Gewichten bijstellen, wisselslot kiezen, weekregel <Icoon naam="pijl" /></span>
 		</a>
 	{:else if data.dag}
-		<section class="kaart held-gym">
-			<div class="rij uiteen">
-				<div class="stapel krap">
-					<span class="label">{data.dag.items.filter((it) => setsVan(it) > 0).length} oefeningen · ±{data.dag.items.reduce((a, it) => a + setsVan(it), 0)} werksets{kort ? ` · binnen ${kort.minuten} min` : data.minuten ? ` · ±${data.minuten} min` : ''}</span>
-					{#if data.gedaanVandaag}<span class="chip volt"><Icoon naam="vink" grootte={14} /> Vandaag al gedaan</span>{/if}
-				</div>
+		<section class="kast held-gym" aria-label="Training van vandaag">
+			<div class="lcd scherm">
+				<div><span>Oefeningen</span><Cijfers tekst={aantalOef} hoogte={46} plaatsen={2} label={String(aantalOef)} /></div>
+				<div><span>Sets</span><Cijfers tekst={aantalSets} hoogte={46} plaatsen={2} label={String(aantalSets)} /></div>
+				<div><span>Minuten</span><Cijfers tekst={kort?.minuten ?? data.minuten ?? '-'} hoogte={46} plaatsen={3} label={String(kort?.minuten ?? data.minuten ?? 'onbekend')} /></div>
+				{#if data.gedaanVandaag}<p>Vandaag al gedaan</p>{/if}
 			</div>
-			{#if data.licht}<p class="melding lila" style="margin:0"><span><strong>Lichte week:</strong> de helft van de sets, 3 reps over.</span></p>{/if}
+			<form method="POST" action="?/start" class="stapel krap">
+				<input type="hidden" name="dag" value={data.dag.id} />
+				{#if data.korter.length}
+					<div class="tijden" role="radiogroup" aria-label="Hoeveel tijd heb je?">
+						<label class="chip" class:gekozen={tijd === 0}><input type="radio" name="minuten" value={0} bind:group={tijd} class="verborgen" />Alles</label>
+						{#each data.korter as k}
+							<label class="chip" class:gekozen={tijd === k.minuten}><input type="radio" name="minuten" value={k.minuten} bind:group={tijd} class="verborgen" />{k.minuten} min</label>
+						{/each}
+					</div>
+				{/if}
+				{#if form?.fout}<p class="melding geel" style="margin:0">{form.fout}</p>{/if}
+				<button class="knop primair groot vol-breed">Start {data.dag.titel}</button>
+			</form>
+		</section>
+		<section class="kaart held-gym">
+			{#if kort}<p class="klein rustig" style="margin:0">Fits schrapt de sets die het minst opleveren. De eerste oefeningen van je schema blijven het langst; het wisselslot gaat als eerste.</p>{/if}
+			{#if data.licht}<p class="melding blauw" style="margin:0"><span><strong>Lichte week:</strong> de helft van de sets, 3 reps over.</span></p>{/if}
 			{#if data.herstel.length}
-				<p class="melding amber" style="margin:0">
+				<p class="melding geel" style="margin:0">
 					<span><strong>{data.herstel.map((h) => `${h.naam} (${h.sets} sets)`).join(', ')}</strong> heb je {data.herstel[0].uren} uur geleden al zwaar getraind. Spieren groeien tijdens het herstel: doe vandaag liever een andere dag, of houd 1–2 reps meer over.</span>
 				</p>
 			{/if}
@@ -140,27 +160,12 @@
 								{#if it.sinds}· sinds {mooi(it.sinds)}{/if}
 							</span>{/if}
 						</span>
-						{#if it.advies.soort === 'zwaarder'}<span class="chip volt"><Icoon naam="omhoog" grootte={14} /> zwaarder</span>
-						{:else if it.advies.soort === 'vervang'}<span class="chip amber">vervangen?</span>
+						{#if it.advies.soort === 'zwaarder'}<span class="chip oranje"><Icoon naam="omhoog" grootte={14} /> zwaarder</span>
+						{:else if it.advies.soort === 'vervang'}<span class="chip geel">vervangen?</span>
 						{:else if it.advies.soort === 'zoek'}<span class="chip omlijnd">zoek</span>{/if}
 					</li>
 				{/each}
 			</ol>
-			<form method="POST" action="?/start" class="stapel">
-				<input type="hidden" name="dag" value={data.dag.id} />
-				{#if data.korter.length}
-					<div class="tijden" role="radiogroup" aria-label="Hoeveel tijd heb je?">
-						<span class="klein rustig">Tijd</span>
-						<label class="chip" class:gekozen={tijd === 0}><input type="radio" name="minuten" value={0} bind:group={tijd} class="verborgen" />Alles · ±{data.minuten} min</label>
-						{#each data.korter as k}
-							<label class="chip" class:gekozen={tijd === k.minuten}><input type="radio" name="minuten" value={k.minuten} bind:group={tijd} class="verborgen" />{k.minuten} min</label>
-						{/each}
-					</div>
-					{#if kort}<p class="klein gedempt" style="margin:0">Fits schrapt de sets die het minst opleveren. De eerste oefeningen van je schema blijven het langst; het wisselslot gaat als eerste.</p>{/if}
-				{/if}
-				{#if form?.fout}<p class="melding amber" style="margin:0">{form.fout}</p>{/if}
-				<button class="knop primair groot vol-breed">Start {data.dag.titel}{kort ? ` · ${kort.minuten} min` : ''} <Icoon naam="pijl" /></button>
-			</form>
 			{#if data.dag.alternatief}<p class="klein gedempt" style="margin:0">{data.dag.alternatief}</p>{/if}
 		</section>
 	{/if}
@@ -234,7 +239,7 @@
 							</div>
 						{/if}
 						{#if combiDuur > voorstel.max.minuten || combiSets > voorstel.max.sets}
-							<p class="melding amber" style="margin:0">Meer dan {voorstel.max.minuten} minuten of {voorstel.max.sets} werksets: de laatste sets doe je meestal niet meer op je best.</p>
+							<p class="melding geel" style="margin:0">Meer dan {voorstel.max.minuten} minuten of {voorstel.max.sets} werksets: de laatste sets doe je meestal niet meer op je best.</p>
 						{/if}
 						{#if minderVandaag.length}
 							<p class="klein rustig" style="margin:0"><strong>Minder van {data.dag.titel}:</strong> {minderVandaag.join(' · ')}</p>
@@ -247,7 +252,7 @@
 				{:else}
 					<p class="klein rustig" style="margin:0">{gevolg.length ? `Deze week: ${gevolg.join(' · ')}` : 'De rest van de week blijft zoals hij is.'}</p>
 				{/if}
-				{#if form?.andersFout}<p class="melding amber" style="margin:0">{form.andersFout}</p>{/if}
+				{#if form?.andersFout}<p class="melding geel" style="margin:0">{form.andersFout}</p>{/if}
 				<button class="knop primair vol-breed" disabled={manier === 'combineer' && voorstel && !inCombi.length}>
 					Start {manier === 'combineer' && voorstel ? (metInhaal ? `${data.dag.titel} + ${gekozen.titel}` : data.dag.titel) : gekozen?.titel} <Icoon naam="pijl" />
 				</button>
@@ -258,25 +263,18 @@
 	<!-- Groei = gym + eten + slaap (+ cardio) -->
 	<section class="stapel">
 		<div class="rij uiteen"><h2>Deze week</h2><span class="klein gedempt">Groei = gym + eten + slaap</span></div>
-		<div class="raster vier pijlers">
-			<a class="kaart pijler" href="/logboek">
-				<Ring waarde={data.week.trainingen.length / gymDagen} kleur="volt"><Icoon naam="oefeningen" grootte={20} /></Ring>
-				<span class="stat"><span class="label">Gym</span><span class="waarde">{data.week.trainingen.length}<small>/{gymDagen}</small></span></span>
-			</a>
-			<a class="kaart pijler" href="/eten">
-				<Ring waarde={eiwitVandaag / eiwitDoel[0]} kleur="amber"><Icoon naam="eten" grootte={20} /></Ring>
-				<span class="stat"><span class="label">Eiwit vandaag</span><span class="waarde">{Math.round(eiwitVandaag) || '–'}<small>/{eiwitDoel[0]} g</small></span></span>
-			</a>
-			<a class="kaart pijler" href="/voeding">
-				<Ring waarde={(data.dagregel.slaap ?? 0) / 8} kleur="lila"><Icoon naam="slaap" grootte={20} /></Ring>
-				<span class="stat"><span class="label">Slaap vannacht</span><span class="waarde">{getal(data.dagregel.slaap ?? null) || '–'}<small>/8+ u</small></span></span>
-			</a>
-			<a class="kaart pijler" href="/cardio">
-				<Ring waarde={cardio / 3} kleur="koraal"><Icoon naam="cardio" grootte={20} /></Ring>
-				<span class="stat"><span class="label">Cardio</span><span class="waarde">{cardio}<small>/2–3</small></span></span>
-			</a>
+		<div class="kast">
+			<div class="lcd pijlers">
+				{#snippet pijler(href, naam, deel, waarde, doel)}
+					<a {href}><span>{naam}</span><Meter waarde={deel} /><span class="tnum"><strong>{waarde}</strong> / {doel}</span></a>
+				{/snippet}
+				{@render pijler('/logboek', 'Gym', data.week.trainingen.length / gymDagen, data.week.trainingen.length, gymDagen)}
+				{@render pijler('/eten', 'Eiwit vandaag', eiwitVandaag / eiwitDoel[0], Math.round(eiwitVandaag), `${eiwitDoel[0]} g`)}
+				{@render pijler('/voeding', 'Slaap vannacht', (data.dagregel.slaap ?? 0) / 8, getal(data.dagregel.slaap ?? null) || '–', '8 u')}
+				{@render pijler('/cardio', 'Cardio', cardio / 3, cardio, '2–3')}
+			</div>
 		</div>
-		{#if cardio >= 3}<p class="melding amber">Je zit op 3 keer cardio deze week. Zolang groei het doel is: niet meer.</p>{/if}
+		{#if cardio >= 3}<p class="melding geel">Je zit op 3 keer cardio deze week. Zolang groei het doel is: niet meer.</p>{/if}
 		{#if geenCardio && data.dag?.soort !== 'rust'}<p class="klein gedempt" style="margin:0"><Icoon naam="info" grootte={14} /> Geen extra cardio vandaag: het is de dag voor of na legs.</p>{/if}
 	</section>
 
@@ -298,7 +296,7 @@
 				<span class="label">{DAGEN_KORT[weekdag(datum) - 1]}</span>
 				<span class="bol">{#if gedaan}<Icoon naam="vink" grootte={16} />{:else if inhaal}{:else}{d.soort === 'rust' ? '·' : d.titel.split(' ')[1] ?? d.titel[0]}{/if}</span>
 				<span class="soort">{inhaal ? 'ingehaald' : d.soort === 'rust' ? 'rust' : d.titel.split(' ')[0].toLowerCase()}</span>
-				{#if run}<span class="stip" style="color: var(--koraal)"></span>{/if}
+				{#if run}<span class="stip" style="color: var(--rood)"></span>{/if}
 			</a>
 		{/each}
 	</section>
@@ -312,7 +310,7 @@
 	<!-- Eten vandaag -->
 	<a class="kaart eten-kaart" href="/eten">
 		<div class="stapel krap" style="gap: 2px">
-			<span class="label" style="color: var(--amber)">Eten vandaag</span>
+			<span class="label" style="color: var(--groen)">Eten vandaag</span>
 			<span class="tnum"><strong class="groot">{Math.round(data.eten.kcal)}</strong><span class="gedempt"> / {data.etenDoelen.kcal} kcal</span></span>
 			<span class="klein rustig tnum">{Math.round(data.eten.eiwit)} g eiwit · {Math.round(data.eten.koolh)} g koolh. · {Math.round(data.eten.vet)} g vet</span>
 		</div>
@@ -336,7 +334,7 @@
 			<label class="veld">
 				<span>Slaap vannacht (uur)</span>
 				<input name="slaap" inputmode="decimal" placeholder="8" value={data.dagregel.slaap != null ? getal(data.dagregel.slaap) : ''} />
-				{#if data.dagregel.slaap_bron === 'gezondheid'}<small style="color: var(--lila)">uit Apple Gezondheid</small>{:else}<small><a href="/gezondheid">Automatisch uit Gezondheid?</a></small>{/if}
+				{#if data.dagregel.slaap_bron === 'gezondheid'}<small style="color: var(--blauw)">uit Apple Gezondheid</small>{:else}<small><a href="/gezondheid">Automatisch uit Gezondheid?</a></small>{/if}
 			</label>
 			<label class="veld"><span>Gewicht (kg)</span><input name="gewicht" inputmode="decimal" placeholder={data.gewicht ? getal(data.gewicht) : '75'} value={data.dagregel.gewicht != null ? getal(data.dagregel.gewicht) : ''} /><small>Af en toe, nuchter</small></label>
 			<button class="knop omlijnd" style="grid-column: 1 / -1">{#if opgeslagen}<Icoon naam="vink" /> Opgeslagen{:else}Opslaan{/if}</button>
@@ -348,30 +346,33 @@
 <style>
 	.held { display: flex; flex-direction: column; gap: var(--r-2); padding: var(--r-5); }
 	.held .display.groot, .display.groot { font-size: var(--maat-2xl); }
-	.held-gym { display: flex; flex-direction: column; gap: var(--r-4); }
+	.held-gym { display: flex; flex-direction: column; gap: var(--r-3); }
 	.oefenlijst li { display: grid; grid-template-columns: 1.75rem 1fr auto; gap: var(--r-3); align-items: center; }
-	.nr { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; color: var(--tekst-gedempt); font-size: var(--maat-l); }
+	.nr { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700; color: var(--tekst-gedempt); font-size: var(--maat-l); }
 	.naam { font-weight: 650; }
 	.valt-weg { opacity: 0.45; }
 	.valt-weg .naam { text-decoration: line-through; }
-	.tijden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r-1); }
-	.tijden .chip { cursor: pointer; }
-	.tijden .chip.gekozen { background: var(--accent); color: var(--op-accent); }
-	.tijden .chip:focus-within { outline: 2px solid var(--accent); }
-	.pijler { display: flex; align-items: center; gap: var(--r-3); padding: var(--r-3); text-decoration: none; }
-	.pijler .waarde { font-size: var(--maat-l); }
-	@media (max-width: 30rem) { .pijler { flex-direction: column; align-items: flex-start; } }
+	.tijden { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 7px; }
+	.tijden .chip { justify-content: center; font-size: var(--maat-m); --toets: #dfe1db; --tekst: #1d2023; --toets-rand: #767a75; }
+	.focus { font-size: var(--maat-l); font-weight: 600; margin: 0; }
+	.scherm { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--r-2); padding: var(--r-3) var(--r-4); }
+	.scherm > div { display: grid; gap: 6px; justify-items: start; font-size: var(--maat-xs); font-weight: 600; }
+	.scherm p { grid-column: 1 / -1; margin: 0; font-size: var(--maat-s); font-weight: 600; }
+	.pijlers { padding: var(--r-2) var(--r-3); }
+	.pijlers a { display: grid; grid-template-columns: 7.25rem 1fr 5.25rem; gap: var(--r-2); align-items: center; min-height: 2.75rem; text-decoration: none; font-size: var(--maat-s); font-weight: 600; }
+	.pijlers a > :last-child { text-align: right; }
+	.pijlers strong { font-size: var(--maat-m); }
 	.weekstrook { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--r-1); }
 	.dagje { display: flex; flex-direction: column; align-items: center; gap: var(--r-1); text-decoration: none; padding: var(--r-2) 0; border-radius: var(--hoek-m); }
-	.dagje.vandaag { background: var(--vlak); box-shadow: inset 0 0 0 1px var(--lijn); }
+	.dagje.vandaag { background: var(--vlak); box-shadow: inset 0 0 0 2px var(--tekst); }
 	.dagje.vandaag .label { color: var(--accent-tekst); }
 	.bol {
-		width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center;
+		width: 2.4rem; height: 2.4rem; border-radius: var(--hoek-s); display: grid; place-items: center;
 		background: var(--vlak-hoog); font-weight: 700; font-size: var(--maat-xs); color: var(--tekst-rustig);
 	}
 	.eten-kaart { display: flex; justify-content: space-between; align-items: center; gap: var(--r-3); text-decoration: none; }
-	.eten-kaart .groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-xl); }
-	.soort { font-size: 0.625rem; color: var(--tekst-gedempt); font-weight: 600; }
+	.eten-kaart .groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700; font-size: var(--maat-xl); }
+	.soort { font-size: 0.75rem; color: var(--tekst-gedempt); font-weight: 600; }
 	.gedaan .bol { background: var(--accent); color: var(--op-accent); }
 	.gewisseld .bol { box-shadow: inset 0 0 0 2px var(--accent); }
 	/* Gemist, maar later deze week ingehaald: half gevuld. */

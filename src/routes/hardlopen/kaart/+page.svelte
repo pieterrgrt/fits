@@ -3,7 +3,7 @@
 	import Icoon from '#lib/Icoon.svelte';
 	let { data } = $props();
 	// Veel dunne, half doorzichtige lijnen over elkaar: waar je vaak loopt wordt het feller.
-	const lijnen = $derived(data.lijnen.map((lijn) => ({ lijn, kleur: 'koraal', dik: 2.5, dekking: data.lijnen.length > 30 ? 0.35 : 0.7 })));
+	const lijnen = $derived(data.lijnen.map((lijn) => ({ lijn, kleur: 'rood', dik: 2.5, dekking: data.lijnen.length > 30 ? 0.35 : 0.7 })));
 </script>
 
 <main class="app stapel">

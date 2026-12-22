@@ -18,12 +18,10 @@
 	}
 	span span {
 		font-family: var(--letter-display);
-		font-stretch: 112%;
-		font-weight: 900;
+		font-stretch: 125%;
+		font-weight: 800;
 		font-size: calc(var(--g) * 0.95);
 		line-height: 1;
-		letter-spacing: -0.045em;
-		transform: skewX(-8deg);
-		padding-right: 0.08em;
+		letter-spacing: -0.03em;
 	}
 </style>

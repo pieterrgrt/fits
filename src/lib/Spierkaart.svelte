@@ -1,6 +1,6 @@
 <script>
 	// Voor- en achteraanzicht met de spieren die een oefening traint.
-	// Primair = volt, secundair = gedempt volt, de rest = rustig grijs.
+	// Primair = oranje, secundair = gedempt oranje, de rest = rustig grijs.
 	let { primair = [], secundair = [], compact = false } = $props();
 
 	const sym = (x) => [x, 100 - x];
@@ -55,7 +55,7 @@
 	</figure>
 {/snippet}
 
-<div class="spierkaart" class:compact>
+<div class="spierkaart lcd" class:compact>
 	{@render lijf(VOOR, 'Voor')}
 	{@render lijf(ACHTER, 'Achter')}
 </div>

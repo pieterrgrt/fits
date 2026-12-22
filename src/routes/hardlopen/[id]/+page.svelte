@@ -17,7 +17,7 @@
 		<p class="rustig">{s.datum ? mooi(s.datum, { dag: true, jaar: true }) : 'Zonder datum'}{s.begin ? ` · ${s.begin.slice(11, 16)}` : ''}</p>
 	</header>
 
-	<Kaart lijnen={[{ lijn: s.lijn, kleur: 'koraal', dik: 4, dekking: 0.95 }]} />
+	<Kaart lijnen={[{ lijn: s.lijn, kleur: 'rood', dik: 4, dekking: 0.95 }]} />
 
 	<section class="raster drie">
 		<div class="kaart stat"><span class="label">Afstand</span><span class="waarde tnum">{km(s.afstand)}</span></div>

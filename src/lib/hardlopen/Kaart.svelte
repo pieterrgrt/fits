@@ -2,7 +2,7 @@
 	/*
 	  Kaart met OpenStreetMap-tegels (donker gemaakt, passend bij het designsysteem) en lijnen erop.
 	  lijnen: [{ lijn: polyline | punten: [[lat, lon]…], kleur?, dik?, dekking? }]
-	          kleur is een designtoken zonder streepjes ('koraal', 'accent', 'tekst-gedempt'), zodat licht en donker kloppen.
+	          kleur is een designtoken zonder streepjes ('rood', 'accent', 'tekst-gedempt'), zodat licht en donker kloppen.
 	  start:  [lat, lon] voor een startmarkering; onklik(lat, lon) maakt de kaart aanklikbaar.
 	  Leaflet laadt pas in de browser (het gebruikt window).
 	*/
@@ -48,7 +48,7 @@
 		for (const l of lijnen) {
 			const punten = l.punten ?? decodeer(l.lijn ?? '');
 			if (punten.length < 2) continue;
-			L.polyline(punten, { color: kleur(l.kleur ?? 'koraal'), weight: l.dik ?? 3, opacity: l.dekking ?? 0.85, lineJoin: 'round', interactive: false }).addTo(laag);
+			L.polyline(punten, { color: kleur(l.kleur ?? 'rood'), weight: l.dik ?? 3, opacity: l.dekking ?? 0.85, lineJoin: 'round', interactive: false }).addTo(laag);
 			grenzen.push(...punten);
 		}
 		if (grenzen.length && (passen || !gepast)) {

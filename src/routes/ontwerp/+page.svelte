@@ -2,7 +2,9 @@
 	import Beeldmerk from '#lib/Beeldmerk.svelte';
 	import Woordmerk from '#lib/Woordmerk.svelte';
 	import Icoon from '#lib/Icoon.svelte';
-	import Ring from '#lib/Ring.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
+	import Meter from '#lib/Meter.svelte';
+	import Bandje from '#lib/training/Bandje.svelte';
 	import Figuur from '#lib/figuur/Figuur.svelte';
 	import Spierkaart from '#lib/Spierkaart.svelte';
 	import { OEFENINGEN, oefening } from '#lib/oefeningen.js';
@@ -25,13 +27,18 @@
 		['--tekst-gedempt', 'Tekst gedempt', 'labels']
 	];
 	const PIJLERS = [
-		['--volt', 'Volt', 'Gym, voortgang, primaire actie', '#d7ff3a'],
-		['--amber', 'Amber', 'Eten', '#ffc24a'],
-		['--lila', 'Lila', 'Slaap en herstel', '#a99bff'],
-		['--koraal', 'Koraal', 'Cardio en Strava', '#ff6b4a']
+		['--oranje', 'Oranje', 'Gym, voortgang, hoofdtoets'],
+		['--groen', 'Groen', 'Eten'],
+		['--blauw', 'Blauw', 'Slaap en herstel'],
+		['--rood', 'Rood', 'Cardio en Strava'],
+		['--geel', 'Geel', 'Waarschuwing'],
+		['--lcd', 'Lcd', 'Alles wat je meet'],
+		['--kast', 'Kast', 'Rond het lcd, tabbalk'],
+		['--papier', 'Papier', 'Bon met gedane sets']
 	];
 	const ICONEN = ['vandaag', 'schema', 'logboek', 'oefeningen', 'meer', 'zondag', 'doel', 'cardio', 'eten', 'slaap', 'timer', 'vlam', 'wissel', 'omhoog', 'vink', 'plus', 'bewerk', 'sync', 'account', 'slot', 'download', 'uit', 'uitleg', 'info'];
 	let reps = $state(10);
+	let band = $state(1);
 </script>
 
 <svelte:head><title>Designsysteem · Fits</title></svelte:head>
@@ -49,29 +56,29 @@
 
 	<section class="intro">
 		<span class="label accent">Designsysteem · IJzer</span>
-		<h1 class="mega">Donker als een sportschool om zes uur 's ochtends. Eén felle kleur voor alles wat vooruitgang is.</h1>
-		<p class="rustig">Fits is een losse app onder alduslab.eu, met een eigen merk. Dit is het hele systeem: merk, kleur, letters, maten, iconen, onderdelen en de bewegende figuren. Alle waarden staan als tokens in <code>src/lib/design/tokens.css</code> en <code>design/tokens.json</code>.</p>
+		<h1>Designsysteem: Recorder</h1>
+		<p class="rustig">Fits als apparaat uit de jaren tachtig: een kunststof kast, toetsen die je indrukt en een lcd voor alles wat je meet. De stijl heet <a href="https://cari.institute/aesthetics/cassette-futurism">Cassette Futurism</a>. Alle waarden staan als tokens in <code>src/lib/design/tokens.css</code> en <code>design/tokens.json</code>.</p>
 	</section>
 
 	<!-- Merk -->
 	<section class="stapel">
-		<h2>01 · Merk</h2>
+		<h2>Merk</h2>
 		<div class="raster">
 			<div class="kaart merkvlak donker"><Beeldmerk grootte={120} /><span class="label">Beeldmerk</span></div>
-			<div class="kaart merkvlak volt"><Beeldmerk grootte={120} mono /><span class="label">Mono, op volt</span></div>
+			<div class="kaart merkvlak oranje"><Beeldmerk grootte={120} mono /><span class="label">Mono, op oranje</span></div>
 			<div class="kaart merkvlak licht"><Woordmerk grootte={56} /><span class="label">Woordmerk</span></div>
 		</div>
 		<div class="raster">
 			<div class="kaart stapel krap">
 				<h3>Het idee</h3>
-				<p class="rustig" style="margin:0">Een kleine <em>f</em> waarvan de dwarsbalk een geladen halterstang is: twee schijven per kant. Schuin (8°) voor beweging. Het woordmerk is Archivo Black, breed, met dezelfde helling.</p>
+				<p class="rustig" style="margin:0">Een kleine <em>f</em> waarvan de dwarsbalk een geladen halterstang is: twee schijven per kant. De tegel heeft één grote hoek, rechtsonder, net als de kasten in de app. Het woordmerk is Saira, breed en vet.</p>
 			</div>
 			<div class="kaart stapel krap">
 				<h3>Zo gebruik je het</h3>
 				<ul class="klein rustig punten">
 					<li>Vrije ruimte rondom: minstens een kwart van de breedte van het beeldmerk.</li>
 					<li>Kleinste maat: 16 px (favicon). Daaronder vallen de kleine schijven weg.</li>
-					<li>Niet draaien, niet uitrekken, niet in een andere kleur dan volt, inkt of wit.</li>
+					<li>Niet draaien, niet uitrekken, niet in een andere kleur dan oranje, inkt of wit.</li>
 					<li>Bestanden: <code>static/merk/</code> (SVG, PNG 192/512, maskable voor Android).</li>
 				</ul>
 			</div>
@@ -83,15 +90,15 @@
 
 	<!-- Kleur -->
 	<section class="stapel">
-		<h2>02 · Kleur</h2>
+		<h2>Kleur</h2>
 		<p class="rustig">Vier pijlers, elk een eigen kleur. Zo zie je in één oogopslag waar iets over gaat. Componenten gebruiken alleen rollen (<code>--vlak</code>, <code>--accent</code>), nooit losse hexwaarden.</p>
 		<div class="raster vier">
-			{#each PIJLERS as [token, naam, rol, hex]}
+			{#each PIJLERS as [token, naam, rol]}
 				<div class="staal groot" style="--k: var({token})">
 					<span class="vlakje"></span>
 					<strong>{naam}</strong>
 					<span class="klein gedempt">{rol}</span>
-					<code class="klein">{token} · {hex}</code>
+					<code class="klein">{token}</code>
 				</div>
 			{/each}
 		</div>
@@ -104,36 +111,34 @@
 				</div>
 			{/each}
 		</div>
-		<p class="klein gedempt">Donker is de standaard. In licht worden volt-teksten olijfgroen (<code>--volt-tekst</code>) zodat ze leesbaar blijven; volle volt-vlakken houden donkere tekst.</p>
+		<p class="klein gedempt">Licht en donker volgen je telefoon. In het lcd is er maar één inkt: <code>.lcd</code> zet alle kleurrollen om, dus wat je erin zet klopt vanzelf.</p>
 	</section>
 
 	<!-- Letter -->
 	<section class="stapel">
-		<h2>03 · Letter</h2>
+		<h2>Letter</h2>
 		<div class="raster">
 			<div class="kaart stapel">
-				<span class="label">Display · Archivo, smal 72%, 800</span>
-				<span class="display" style="font-size: 3.5rem">Push A · Borst</span>
-				<span class="groot-cijfer accent">52,5<small style="font-size: 0.4em"> kg</small></span>
-				<span class="label">Cijfers · Archivo, breed 118%, tabular</span>
+				<span class="label">Koppen: Saira, breedte 112%, 700</span>
+				<span class="display" style="font-size: var(--maat-2xl)">Push A</span>
+				<span class="label">Tekst: Saira, 400 tot 650</span>
+				<p style="margin: 0">Laat de stang gecontroleerd zakken naar je onderste borst, ellebogen ca. 45° van je lichaam.</p>
 			</div>
-			<div class="kaart stapel">
-				<span class="label">Tekst · Inter, 400–700</span>
-				<p style="font-size: 1.125rem; margin: 0">Laat de stang gecontroleerd zakken naar je onderste borst, ellebogen ca. 45° van je lichaam.</p>
-				<p class="rustig" style="margin:0">Rustige tekst voor uitleg, gedempte tekst voor labels en meta.</p>
-				<span class="label">Label · 12 px, hoofdletters, 0,08 em</span>
-			</div>
+			<div class="kast"><div class="lcd stapel krap">
+				<span class="label">Metingen: zevensegmentcijfers, <code>&lt;Cijfers&gt;</code></span>
+				<Cijfers tekst="62,5" hoogte={80} plaatsen={4} label="62,5" />
+			</div></div>
 		</div>
 		<div class="kaart schaal">
-			{#each [['4xl', '5.5rem', 'Timer'], ['3xl', '3.75rem', 'Groot cijfer'], ['2xl', '2.5rem', 'Paginakop'], ['xl', '1.75rem', 'Kop'], ['l', '1.25rem', 'Tussenkop'], ['m', '1rem', 'Tekst'], ['s', '0.875rem', 'Hulp'], ['xs', '0.75rem', 'Label']] as [n, m, w]}
-				<div class="rij uiteen"><span style="font-size: {m}; font-family: var(--letter-display); font-stretch: var(--smal); font-weight: 800; line-height: 1">{w}</span><code class="klein gedempt">--maat-{n} · {m}</code></div>
+			{#each [['3xl', '3.25rem', 'Groot cijfer'], ['2xl', '2.125rem', 'Paginakop'], ['xl', '1.5rem', 'Kop'], ['l', '1.25rem', 'Tussenkop'], ['m', '1.0625rem', 'Tekst'], ['s', '0.9375rem', 'Hulp'], ['xs', '0.8125rem', 'Label']] as [n, m, w]}
+				<div class="rij uiteen"><span style="font-size: {m}; font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700; line-height: 1">{w}</span><code class="klein gedempt">--maat-{n} · {m}</code></div>
 			{/each}
 		</div>
 	</section>
 
 	<!-- Ruimte -->
 	<section class="stapel">
-		<h2>04 · Ruimte en vorm</h2>
+		<h2>Ruimte en vorm</h2>
 		<div class="raster">
 			<div class="kaart stapel krap">
 				{#each [1, 2, 3, 4, 5, 6, 7, 8] as r}
@@ -141,37 +146,37 @@
 				{/each}
 			</div>
 			<div class="kaart rij" style="align-items: flex-end">
-				{#each [['s', '6px'], ['m', '12px'], ['l', '20px'], ['rond', '999px']] as [n, w]}
+				{#each ['s', 'm', 'l', 'kast'] as n}
 					<div class="stapel krap" style="align-items: center"><span class="hoek" style="border-radius: var(--hoek-{n})"></span><code class="klein gedempt">--hoek-{n}</code></div>
 				{/each}
 			</div>
 		</div>
-		<p class="klein gedempt">Stappen van 4 px. Aanraakvlakken minstens 44 px (knoppen 2,75 rem). Beweging: 120 / 200 / 360 ms met een veer-curve; uit bij "liever geen beweging".</p>
+		<p class="klein gedempt">Stappen van 4 px. Aanraakvlakken minstens 44 px. Een kast en de hoofdtoets hebben één grote hoek, rechtsonder. Een toets zakt 3 px als je hem indrukt; het bandje loopt door na elke set. Uit bij "liever geen beweging".</p>
 	</section>
 
 	<!-- Iconen -->
 	<section class="stapel">
-		<h2>05 · Iconen</h2>
+		<h2>Iconen</h2>
 		<div class="iconen kaart">
 			{#each ICONEN as i}<div class="stapel krap" style="align-items: center"><Icoon naam={i} /><code class="klein gedempt">{i}</code></div>{/each}
 		</div>
-		<p class="klein gedempt">Eigen set: 24 × 24, lijn 2, ronde uiteinden en hoeken. <code>&lt;Icoon naam="…" /&gt;</code></p>
+		<p class="klein gedempt">Eigen set: 24 × 24, lijn 2, rechte uiteinden en hoeken. <code>&lt;Icoon naam="…" /&gt;</code></p>
 	</section>
 
 	<!-- Onderdelen -->
 	<section class="stapel">
-		<h2>06 · Onderdelen</h2>
+		<h2>Onderdelen</h2>
 		<div class="raster">
 			<div class="kaart stapel">
 				<span class="label">Knoppen</span>
 				<div class="rij"><button class="knop primair">Primair</button><button class="knop">Standaard</button><button class="knop omlijnd">Omlijnd</button><button class="knop stil">Stil</button></div>
 				<div class="rij"><button class="knop gevaar">Gevaar</button><button class="knop klein omlijnd">Klein</button><button class="knop vierkant primair" aria-label="Opslaan"><Icoon naam="vink" /></button></div>
-				<button class="knop primair groot vol-breed">Start Push A <Icoon naam="pijl" /></button>
+				<button class="knop primair groot vol-breed">Start Push A</button>
 			</div>
 			<div class="kaart stapel">
 				<span class="label">Chips</span>
 				<div class="rij">
-					<span class="chip">Neutraal</span><span class="chip volt"><Icoon naam="omhoog" grootte={14} /> zwaarder</span><span class="chip amber">vervangen?</span><span class="chip lila">8,2 u</span><span class="chip koraal">Strava</span><span class="chip omlijnd">zoek</span>
+					<span class="chip">Neutraal</span><span class="chip oranje"><Icoon naam="omhoog" grootte={14} /> zwaarder</span><span class="chip geel">vervangen?</span><span class="chip blauw">8,2 u</span><span class="chip rood">Strava</span><span class="chip omlijnd">zoek</span>
 				</div>
 				<span class="label">Velden</span>
 				<label class="veld"><span>Gewicht (kg)</span><input value="52,5" /></label>
@@ -180,11 +185,10 @@
 			</div>
 			<div class="kaart stapel">
 				<span class="label">Pijlers en voortgang</span>
-				<div class="rij">
-					<Ring waarde={0.66} kleur="volt"><Icoon naam="oefeningen" grootte={20} /></Ring>
-					<Ring waarde={0.8} kleur="amber"><Icoon naam="eten" grootte={20} /></Ring>
-					<Ring waarde={0.9} kleur="lila"><Icoon naam="slaap" grootte={20} /></Ring>
-					<Ring waarde={0.33} kleur="koraal"><Icoon naam="cardio" grootte={20} /></Ring>
+				<div class="kast stapel krap">
+					<div class="lcd rij"><span class="klein">Eiwit</span><Meter waarde={0.66} /><span class="klein tnum">92 / 140 g</span></div>
+					<Bandje gedaan={band} totaal={4} />
+					<button class="knop" onclick={() => (band = (band + 1) % 5)}>Volgende set</button>
 				</div>
 				<div class="balk"><span style="--waarde: 72%"></span></div>
 				<div class="raster drie">
@@ -196,8 +200,8 @@
 			<div class="kaart stapel">
 				<span class="label">Meldingen</span>
 				<p class="melding"><span><strong>Klaar voor zwaarder.</strong> Zondag pas je het gewicht aan, niet nu in de gym.</span></p>
-				<p class="melding amber">Al 5 weken op 60 kg en er komen geen reps bij.</p>
-				<p class="melding lila">Slaap gemiddeld 6,4 u deze week.</p>
+				<p class="melding geel">Al 5 weken op 60 kg en er komen geen reps bij.</p>
+				<p class="melding blauw">Slaap gemiddeld 6,4 u deze week.</p>
 				<p class="melding fout">Dat e-mailadres en wachtwoord horen niet bij elkaar.</p>
 				<div class="kaart vol stapel krap"><span class="label">Kaart, vol</span><span class="display" style="font-size: var(--maat-xl)">Progressiecheck</span></div>
 			</div>
@@ -206,8 +210,8 @@
 
 	<!-- Figuren -->
 	<section class="stapel">
-		<h2>07 · Bewegende figuren</h2>
-		<p class="rustig">Elke oefening wordt voorgedaan door een pictogram-figuur. Geen video's of foto's: één stijl, licht, en in donker en licht even goed. Een figuur is twee houdingen (begin en eind) plus apparatuur; de app beweegt ertussen in het tempo van de oefening. Volt = de spieren die werken. Het balkje eronder toont de fase.</p>
+		<h2>Bewegende figuren</h2>
+		<p class="rustig">Elke oefening wordt voorgedaan door een pictogram-figuur. Geen video's of foto's: één stijl, licht, en in donker en licht even goed. Een figuur is twee houdingen (begin en eind) plus apparatuur; de app beweegt ertussen in het tempo van de oefening. Ze staan op een lcd: de spieren die werken zijn vol aan, de rest van het lichaam half. Het balkje eronder toont de fase.</p>
 		<div class="raster">
 			{#each ['bench-press', 'lat-pulldown', 'leg-press', 'lateral-raise', 'romanian-deadlift', 'face-pull'] as s}
 				{@const o = oefening(s)}
@@ -218,9 +222,9 @@
 			<div class="kaart stapel krap">
 				<h3>Bouwstenen</h3>
 				<ul class="klein rustig punten">
-					<li>Lichaam: romp 15, dij 11, bovenarm 8,5 px dik; ronde uiteinden. Kleur <code>--tekst</code>.</li>
-					<li>Achterste arm en been: 38% van de tekstkleur, zodat diepte leesbaar blijft.</li>
-					<li>Apparatuur: <code>--lijn-sterk</code>. Gewichten en grepen: <code>--tekst-gedempt</code>.</li>
+					<li>Lichaam: romp 15, dij 11, bovenarm 8,5 px dik; ronde uiteinden. Halve lcd-inkt.</li>
+					<li>Achterste arm en been: een kwart inkt, zodat diepte leesbaar blijft.</li>
+					<li>Apparatuur: een kwart inkt. Gewichten en grepen: halve inkt.</li>
 					<li>Handen en voeten kunnen aan een punt vastzitten (handvat, plateau); de engine rekent de gewrichten uit.</li>
 				</ul>
 			</div>
@@ -234,7 +238,7 @@
 
 	<!-- Toon -->
 	<section class="stapel">
-		<h2>08 · Toon</h2>
+		<h2>Toon</h2>
 		<div class="raster">
 			<div class="kaart stapel krap">
 				<h3 class="accent">Zo</h3>
@@ -261,20 +265,19 @@
 <style>
 	.ds-kop { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--r-3); }
 	.intro { display: grid; gap: var(--r-4); padding: var(--r-6) 0 var(--r-4); }
-	.mega { font-size: clamp(2.25rem, 5vw + 1rem, 4.5rem); max-width: 20ch; }
 	h2 { font-size: var(--maat-xl); border-top: 1px solid var(--lijn); padding-top: var(--r-4); }
 	.merkvlak { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--r-4); min-height: 14rem; }
-	.merkvlak.donker { background: #0c0d10; }
-	.merkvlak.volt { background: var(--volt); color: #0c0d10; }
-	.merkvlak.volt .label { color: #0c0d10; }
-	.merkvlak.licht { background: #f4f3ee; --tekst: #0c0d10; }
+	.merkvlak.donker { background: #212427; --tekst-gedempt: #bfc4bf; }
+	.merkvlak.oranje { background: var(--oranje); color: var(--op-oranje); }
+	.merkvlak.oranje .label { color: inherit; }
+	.merkvlak.licht { background: #c9cbc5; --tekst: #1d2023; --tekst-gedempt: #464a4b; }
 	.punten { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--r-1); }
 	.staal { display: flex; flex-direction: column; gap: 2px; }
 	.vlakje { height: 3.5rem; border-radius: var(--hoek-m); background: var(--k); box-shadow: inset 0 0 0 1px var(--lijn); margin-bottom: var(--r-2); }
 	.staal.groot .vlakje { height: 6rem; }
 	.schaal { display: grid; gap: var(--r-3); }
 	.ruimte { height: 0.75rem; background: var(--accent); border-radius: 2px; }
-	.hoek { width: 4rem; height: 4rem; background: var(--vlak-hoog); border: 2px solid var(--accent); }
+	.hoek { width: 4rem; height: 4rem; background: var(--vlak-hoog); border: 2px solid var(--tekst); }
 	.iconen { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--r-4); }
 	code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.85em; }
 </style>

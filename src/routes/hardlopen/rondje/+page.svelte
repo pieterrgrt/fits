@@ -51,7 +51,7 @@
 	const lijnen = $derived.by(() => {
 		if (getoond) return [{ lijn: getoond.lijn, kleur: 'accent', dik: 5, dekking: 0.95 }];
 		if (!gekozen) return [];
-		return gekozen.stukken.map((s) => (s.nieuw ? { lijn: s.lijn, kleur: 'accent', dik: 5, dekking: 0.95 } : { lijn: s.lijn, kleur: 'koraal', dik: 4, dekking: 0.75 }));
+		return gekozen.stukken.map((s) => (s.nieuw ? { lijn: s.lijn, kleur: 'accent', dik: 5, dekking: 0.95 } : { lijn: s.lijn, kleur: 'blauw', dik: 4, dekking: 0.75 }));
 	});
 
 	const kmTekst = (m) => (m / 1000).toLocaleString('nl-NL', { maximumFractionDigits: 1 }) + ' km';
@@ -138,7 +138,7 @@
 			</div>
 			{#if gekozen}
 				<div class="kaart stapel krap">
-					<div class="rij"><span class="stip" style="color: var(--accent)"></span><span class="klein">nieuw: {kmTekst(gekozen.nieuw)}</span><span class="stip" style="color: var(--koraal)"></span><span class="klein">al gelopen: {kmTekst(gekozen.lengte - gekozen.nieuw)}</span></div>
+					<div class="rij"><span class="stip" style="color: var(--accent)"></span><span class="klein">nieuw: {kmTekst(gekozen.nieuw)}</span><span class="stip" style="color: var(--blauw)"></span><span class="klein">al gelopen: {kmTekst(gekozen.lengte - gekozen.nieuw)}</span></div>
 					{#if gekozen.dubbel > 200}<span class="klein gedempt">{kmTekst(gekozen.dubbel)} loop je twee keer (heen en terug).</span>{/if}
 					<div class="rij">
 						<button class="knop omlijnd" type="button" onclick={() => downloadGpx(naamVoorstel, gekozen.lijn)}><Icoon naam="download" /> GPX</button>
@@ -189,5 +189,5 @@
 	.keuze[aria-selected='true'] { border-color: var(--accent); }
 	.route { display: grid; grid-template-columns: 1fr auto auto; gap: var(--r-2); align-items: center; padding: var(--r-3); }
 	.stil { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
-	input[type='range'] { accent-color: var(--volt-diep); width: 100%; }
+	input[type='range'] { accent-color: var(--oranje); width: 100%; }
 </style>

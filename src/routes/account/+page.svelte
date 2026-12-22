@@ -142,5 +142,5 @@
 </main>
 
 <style>
-	.strava { --knop-vlak: var(--koraal); --knop-tekst: #160604; align-self: flex-start; }
+	.strava { --knop-vlak: var(--rood); --knop-tekst: var(--op-kleur); align-self: flex-start; }
 </style>

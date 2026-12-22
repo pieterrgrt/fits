@@ -54,17 +54,17 @@
 	{#if form?.fout}<p class="melding fout">{form.fout}</p>{/if}
 
 	{#if data.licht.nu}
-		<p class="melding lila"><span><strong>Dit is een lichte week.</strong> Zelfde gewichten, de helft van de sets. Volgende week ga je weer vol.</span></p>
+		<p class="melding blauw"><span><strong>Dit is een lichte week.</strong> Zelfde gewichten, de helft van de sets. Volgende week ga je weer vol.</span></p>
 	{/if}
 	{#if data.licht.volgende}
-		<form method="POST" action="?/licht" class="melding lila rij uiteen" use:enhance={bewaar}>
+		<form method="POST" action="?/licht" class="melding blauw rij uiteen" use:enhance={bewaar}>
 			<span><strong>Volgende week is een lichte week.</strong> Je trainingen tonen vanzelf de helft van de sets.</span>
 			<input type="hidden" name="aan" value="0" />
 			<button class="knop klein stil">Toch niet</button>
 		</form>
 	{:else if data.licht.advies.voorstel && !data.licht.nu}
 		<section class="kaart stapel licht">
-			<div class="rij uiteen"><span class="label">Voorstel</span><span class="chip lila">lichte week</span></div>
+			<div class="rij uiteen"><span class="label">Voorstel</span><span class="chip blauw">lichte week</span></div>
 			<h2>Tijd voor een lichte week</h2>
 			<p class="rustig" style="margin:0">{data.licht.advies.reden} Eén week met de helft van de sets (zelfde gewichten, 3 reps over) laat je lichaam bijkomen. Daarna til je meestal meer dan ervoor.</p>
 			<form method="POST" action="?/licht" use:enhance={bewaar}>
@@ -75,7 +75,7 @@
 	{/if}
 
 	{#if !data.laatsteFoto || (Date.parse(data.datum) - Date.parse(data.laatsteFoto)) / 86400000 >= 28}
-		<a class="kaart rij uiteen herinnering" href="/fotos">
+		<a class="kaart rij uiteen herinnering" style="flex-wrap: nowrap" href="/fotos">
 			<span class="stapel krap" style="gap: 2px">
 				<strong>{data.laatsteFoto ? 'Tijd voor nieuwe foto’s' : 'Begin je fotoverloop'}</strong>
 				<span class="klein gedempt">{data.laatsteFoto ? `Vorige keer ${mooi(data.laatsteFoto)}.` : 'Elke 4 weken voor, zij en achter.'} De weegschaal laat spieren slecht zien; foto's wel.</span>
@@ -96,10 +96,10 @@
 						<strong>{it.naam}</strong>
 						<span class="klein gedempt">{gewichtTekst(it)}{it.sinds ? ` · sinds ${mooi(it.sinds)} (${hoeLang(it.sinds)})` : ''}</span>
 					</div>
-					{#if it.advies.soort === 'zwaarder'}<span class="chip volt"><Icoon naam="omhoog" grootte={14} /> zwaarder</span>
+					{#if it.advies.soort === 'zwaarder'}<span class="chip oranje"><Icoon naam="omhoog" grootte={14} /> zwaarder</span>
 					{:else if it.advies.soort === 'zoek'}<span class="chip omlijnd">gewicht vastzetten</span>
-					{:else if it.advies.soort === 'set-minder'}<span class="chip amber">set minder</span>
-					{:else}<span class="chip amber">vervangen</span>{/if}
+					{:else if it.advies.soort === 'set-minder'}<span class="chip geel">set minder</span>
+					{:else}<span class="chip geel">vervangen</span>{/if}
 				</div>
 				{#if it.laatste.length}
 					<div class="sessies tnum">
@@ -218,9 +218,9 @@
 
 <style>
 	.stap {
-		width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+		width: 2rem; height: 2rem; border-radius: var(--hoek-s); display: grid; place-items: center;
 		background: var(--accent); color: var(--op-accent);
-		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800;
+		font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700;
 	}
 	.actie { display: flex; flex-direction: column; gap: var(--r-3); }
 	.actie.af { border-color: var(--accent); }
@@ -233,8 +233,8 @@
 		border-radius: var(--hoek-m); background: var(--vlak-hoog); border: 1px solid var(--lijn); text-align: center;
 	}
 	.optie[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-	.optie:focus-visible { outline: 2px solid var(--accent); }
+	.optie:focus-visible { outline: 3px solid var(--focus); }
 	.vult { color: var(--accent-tekst); font-weight: 650; }
-	.licht { border-color: color-mix(in srgb, var(--lila) 50%, var(--lijn)); }
+	.licht { border-color: color-mix(in srgb, var(--blauw) 50%, var(--lijn)); }
 	.herinnering, .trendregel { color: inherit; text-decoration: none; }
 </style>

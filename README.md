@@ -52,4 +52,4 @@ docs/                    online zetten, Strava, designsysteem
 
 ## Designsysteem
 
-"IJzer": donker, één felle kleur (Volt) voor vooruitgang, vier pijlerkleuren, Archivo + Inter. Zie `docs/designsysteem.md` of `/ontwerp` in de app.
+"Recorder": Fits als apparaat uit de jaren tachtig, met toetsen en een lcd; één oranje hoofdkleur, vier pijlerkleuren, Saira. Zie `docs/designsysteem.md` of `/ontwerp` in de app.

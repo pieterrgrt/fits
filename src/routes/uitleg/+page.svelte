@@ -88,9 +88,9 @@
 	<section class="kaart stapel">
 		<h2>Eten en slaap</h2>
 		<div class="tabel">
-			<div><span class="label" style="color: var(--amber)">Eiwit</span><strong>1,8–2 g per kg</strong><span class="klein gedempt">per dag</span></div>
-			<div><span class="label" style="color: var(--amber)">Calorieën</span><strong>+300–500</strong><span class="klein gedempt">boven onderhoud</span></div>
-			<div><span class="label" style="color: var(--lila)">Slaap</span><strong>8+ uur</strong><span class="klein gedempt">elke nacht</span></div>
+			<div><span class="label" style="color: var(--groen)">Eiwit</span><strong>1,8–2 g per kg</strong><span class="klein gedempt">per dag</span></div>
+			<div><span class="label" style="color: var(--groen)">Calorieën</span><strong>+300–500</strong><span class="klein gedempt">boven onderhoud</span></div>
+			<div><span class="label" style="color: var(--blauw)">Slaap</span><strong>8+ uur</strong><span class="klein gedempt">elke nacht</span></div>
 		</div>
 	</section>
 

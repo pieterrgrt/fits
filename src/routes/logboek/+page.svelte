@@ -15,7 +15,7 @@
 	{#each data.trainingen as t (t.id)}
 		<a class="kaart log" href="/logboek/{t.id}">
 			<div class="rij uiteen">
-				<span class="rij"><strong class="display">{t.titel}</strong>{#if t.extra}<span class="chip">+{t.extra}</span>{/if}{#if t.strava_id}<span class="chip koraal">Strava</span>{/if}</span>
+				<span class="rij"><strong class="display">{t.titel}</strong>{#if t.extra}<span class="chip">+{t.extra}</span>{/if}{#if t.strava_id}<span class="chip rood">Strava</span>{/if}</span>
 				<span class="klein gedempt">{mooi(t.datum, { dag: true })}</span>
 			</div>
 			<ul class="regels tnum">

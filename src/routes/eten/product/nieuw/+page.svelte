@@ -7,7 +7,7 @@
 <main class="app stapel">
 	<a class="knop stil klein" style="align-self: flex-start" href="/eten/toevoegen?{data.terug}"><Icoon naam="terug" grootte={16} /> Terug</a>
 	<header class="paginakop">
-		<span class="label" style="color: var(--amber)">{data.barcode ? `Barcode ${data.barcode} onbekend` : 'Eigen product'}</span>
+		<span class="label" style="color: var(--groen)">{data.barcode ? `Barcode ${data.barcode} onbekend` : 'Eigen product'}</span>
 		<h1>Product maken</h1>
 		<p class="rustig">Neem de waarden over van het etiket, kolom "per 100 g" of "per 100 ml".</p>
 	</header>

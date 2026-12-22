@@ -183,12 +183,12 @@
 </main>
 
 <style>
-	.groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-xl); }
+	.groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700; font-size: var(--maat-xl); }
 	.fout-tekst { color: var(--fout); }
 	nav .knop { justify-content: center; }
 	.spoor { display: grid; grid-template-columns: 3rem 1fr auto; gap: var(--r-3); align-items: center; padding: var(--r-3); }
-	.vorm { width: 3rem; height: 3rem; border-radius: var(--hoek-m); background: var(--koraal-tint); }
-	.vorm path { fill: none; stroke: var(--koraal); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+	.vorm { width: 3rem; height: 3rem; border-radius: var(--hoek-m); background: var(--rood-tint); }
+	.vorm path { fill: none; stroke: var(--rood); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 	.afkappen { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.toevoegen summary { list-style: none; }
 	.toevoegen form { margin-top: var(--r-4); }

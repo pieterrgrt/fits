@@ -155,14 +155,13 @@
 		display: grid; place-items: center; color: var(--tekst-gedempt);
 		background: var(--vlak-hoog) center / cover no-repeat; border: 1px dashed var(--lijn-sterk);
 	}
-	.slot:focus-within { outline: 2px solid var(--accent); }
+	.slot:focus-within { outline: 3px solid var(--focus); }
 	.kant {
 		position: absolute; left: var(--r-1); bottom: var(--r-1); padding: 0 0.4rem; border-radius: 999px;
 		background: rgb(0 0 0 / 0.6); color: #fff; font-size: var(--maat-xs); font-weight: 650;
 	}
 	.kanten { display: flex; gap: var(--r-1); }
-	.kanten .chip { cursor: pointer; border: 0; font: inherit; font-size: var(--maat-s); }
-	.kanten .chip.gekozen { background: var(--accent); color: var(--op-accent); }
+	.kanten .chip { cursor: pointer; font-size: var(--maat-s); }
 	.naast { display: grid; grid-template-columns: 1fr 1fr; gap: var(--r-2); }
 	figure { margin: 0; display: grid; gap: var(--r-1); text-align: center; }
 	img, .geen { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--hoek-m); background: var(--vlak-hoog); }

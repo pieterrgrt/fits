@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { mooi, weekdag, plusDagen, maandag } from '#lib/datum.js';
 	import Icoon from '#lib/Icoon.svelte';
-	import Ring from '#lib/Ring.svelte';
+	import Cijfers from '#lib/Cijfers.svelte';
 
 	let { data, form } = $props();
 	const NAMEN = { Run: 'Hardlopen', TrailRun: 'Trail', Swim: 'Zwemmen', Ride: 'Fietsen', VirtualRide: 'Fietsen (binnen)', Walk: 'Wandelen', Hike: 'Hiken', Rowing: 'Roeien', WeightTraining: 'Kracht', Workout: 'Workout' };
@@ -30,9 +30,7 @@
 	</header>
 
 	<section class="kaart rij" style="gap: var(--r-4)">
-		<Ring waarde={data.week.activiteiten.length / 3} kleur="koraal" grootte={72} dik={8}>
-			<span class="groot">{data.week.activiteiten.length}</span>
-		</Ring>
+		<div class="lcd"><Cijfers tekst={data.week.activiteiten.length} hoogte={48} plaatsen={2} /></div>
 		<div class="stapel krap">
 			<strong>Deze week {data.week.activiteiten.length} van max 3</strong>
 			<span class="klein rustig">{data.week.activiteiten.length >= 3 ? 'Genoeg voor deze week.' : data.week.activiteiten.length === 2 ? 'Nog hooguit één.' : 'Ruimte voor zwemmen of zone 2.'}</span>
@@ -75,7 +73,7 @@
 
 	{#each perWeek as [week, lijst]}
 		<section class="stapel krap">
-			<div class="rij uiteen"><span class="label">week van {mooi(week)}</span><span class="chip" class:koraal={lijst.length > 3}>{lijst.length}×</span></div>
+			<div class="rij uiteen"><span class="label">week van {mooi(week)}</span><span class="chip" class:rood={lijst.length > 3}>{lijst.length}×</span></div>
 			{#each lijst as a (a.id)}
 				{@const eigen = a.id.startsWith('eigen-')}
 				<svelte:element this={eigen ? 'div' : 'a'} class="kaart act" href={eigen ? undefined : `https://www.strava.com/activities/${a.id}`} target={eigen ? undefined : '_blank'} rel={eigen ? undefined : 'noopener'}>
@@ -83,7 +81,7 @@
 					<span class="stapel krap" style="gap: 2px; min-width: 0">
 						<strong class="afkappen">{a.naam ?? NAMEN[a.soort] ?? a.soort}</strong>
 						<span class="klein gedempt">{mooi(a.datum, { dag: true })} · {NAMEN[a.soort] ?? a.soort}{a.hartslag ? ` · ♥ ${Math.round(a.hartslag)}` : ''}</span>
-						{#if botst(a.datum)}<span class="klein" style="color: var(--amber)">Dag voor of na legs</span>{/if}
+						{#if botst(a.datum)}<span class="klein" style="color: var(--geel)">Dag voor of na legs</span>{/if}
 					</span>
 					<span class="stapel krap tnum" style="gap: 2px; text-align: right">
 						<strong>{km(a.afstand) || duur(a.duur)}</strong>
@@ -102,7 +100,7 @@
 		<p class="rustig" style="margin:0">Twee-uursoptie: altijd eerst de gymsessie, daarna +30–40 min cardio.</p>
 		<div class="raster twee">
 			<div class="kaart stapel krap">
-				<span class="label" style="color: var(--koraal)">Zwemmen · 30 min</span>
+				<span class="label" style="color: var(--rood)">Zwemmen · 30 min</span>
 				<ol class="klein rustig protocol">
 					<li>5 min inzwemmen, rustig</li>
 					<li>8× 50 m borstcrawl, 30 sec rust</li>
@@ -110,7 +108,7 @@
 				</ol>
 			</div>
 			<div class="kaart stapel krap">
-				<span class="label" style="color: var(--koraal)">Hardlopen · 35 min</span>
+				<span class="label" style="color: var(--rood)">Hardlopen · 35 min</span>
 				<p class="klein rustig" style="margin:0">Zone 2: je kunt nog in hele zinnen praten. Zaterdag mag ook 60 min zone 2 in plaats van Legs B; dan doe je woensdag de RDL erbij.</p>
 			</div>
 		</div>
@@ -118,11 +116,10 @@
 </main>
 
 <style>
-	.groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-xl); }
 	.act { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: var(--r-3); align-items: center; padding: var(--r-3); text-decoration: none; }
-	.soort { width: 2.5rem; height: 2.5rem; border-radius: var(--hoek-m); display: grid; place-items: center; background: var(--koraal-tint); color: var(--koraal); }
+	.soort { width: 2.5rem; height: 2.5rem; border-radius: var(--hoek-m); display: grid; place-items: center; background: var(--rood-tint); color: var(--rood); }
 	.afkappen { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.strava { --knop-vlak: var(--koraal); --knop-tekst: #160604; align-self: flex-start; }
+	.strava { --knop-vlak: var(--rood); --knop-tekst: var(--op-kleur); align-self: flex-start; }
 	.toevoegen summary { list-style: none; }
 	.toevoegen form { margin-top: var(--r-4); }
 	.protocol { margin: 0; padding-left: 1.1rem; }

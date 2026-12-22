@@ -23,7 +23,7 @@
 					{#if d.tekst !== d.oefening && d.oefening}<span class="klein gedempt">{d.oefening}</span>{/if}
 				</div>
 				{#if d.behaald}
-					<span class="chip volt"><Icoon naam="vink" grootte={14} /> {mooi(d.behaald)}</span>
+					<span class="chip oranje"><Icoon naam="vink" grootte={14} /> {mooi(d.behaald)}</span>
 				{:else if d.soort === 'vrij'}
 					<form method="POST" action="?/vink" use:enhance><input type="hidden" name="id" value={d.id} /><button class="chip omlijnd">Gehaald</button></form>
 				{:else}
@@ -49,5 +49,5 @@
 <style>
 	.doel { display: flex; flex-direction: column; gap: var(--r-3); }
 	.doel.behaald { border-color: color-mix(in srgb, var(--accent) 50%, var(--lijn)); }
-	.groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 800; font-size: var(--maat-l); color: var(--accent-tekst); }
+	.groot { font-family: var(--letter-display); font-stretch: var(--breed); font-weight: 700; font-size: var(--maat-l); color: var(--accent-tekst); }
 </style>

@@ -1,81 +1,94 @@
 /*
   Fits — designsysteem, laag 1: tokens
-  Naam van het systeem: IJzer. Donker als een sportschool om zes uur 's ochtends,
-  met één felle kleur (Volt) voor alles wat vooruitgang is.
+  Naam van het systeem: Recorder. Fits als apparaat uit de jaren tachtig: een kunststof kast,
+  toetsen die je indrukt en een lcd-scherm waarop alles staat wat je meet.
 
-  Vier pijlers, elk een eigen kleur. Groei = gym + eten + slaap; cardio is extra.
-    Volt    #d7ff3a   gym, voortgang, primaire actie
-    Amber   #ffc24a   eten (eiwit, calorieën)
-    Lila    #a99bff   slaap en herstel
-    Koraal  #ff6b4a   cardio (Strava)
+  Vier pijlers, elk een eigen kleur (als lampje of tekst, nooit als groot vlak):
+    Oranje  gym, voortgang, de hoofdtoets
+    Groen   eten
+    Blauw   slaap en herstel
+    Rood    cardio (Strava)
+  Geel is voor waarschuwingen.
 
   Alle waarden staan ook in design/tokens.json. Wijzig ze op beide plekken.
 */
 
 :root {
-	color-scheme: dark;
+	color-scheme: light;
 
-	/* Kleur — basis (donker is de standaard) */
-	--ijzer-0: #08090b;   /* diepste vlak: achter de app */
-	--ijzer-1: #0c0d10;   /* pagina */
-	--ijzer-2: #14161b;   /* kaart */
-	--ijzer-3: #1c1f26;   /* kaart verhoogd, invoer */
-	--ijzer-4: #272b34;   /* lijn, scheiding */
-	--ijzer-5: #3a3f4b;   /* lijn sterk, uitgeschakeld */
-	--krijt-1: #f3f2ec;   /* tekst */
-	--krijt-2: #b4b7bf;   /* tekst rustig */
-	--krijt-3: #7d828d;   /* tekst gedempt, labels */
+	/* Rollen: componenten gebruiken alleen deze. Licht = grijze kast. */
+	--achtergrond: #c9cbc5;
+	--vlak: #dcddd8;
+	--vlak-hoog: #ecede9;
+	--lijn: #b3b6af;
+	--lijn-sterk: #7f837d;
+	--tekst: #1d2023;
+	--tekst-rustig: #34383a;
+	--tekst-gedempt: #464a4b;
 
-	/* Kleur — pijlers */
-	--volt: #d7ff3a;
-	--volt-diep: #b6e000;
-	--volt-tint: rgb(215 255 58 / 0.12);
-	--volt-tekst: #d7ff3a;      /* volt als tekstkleur */
-	--op-volt: #0c0d10;         /* tekst op een volt vlak */
-	--amber: #ffc24a;
-	--amber-tint: rgb(255 194 74 / 0.13);
-	--lila: #a99bff;
-	--lila-tint: rgb(169 155 255 / 0.14);
-	--koraal: #ff6b4a;
-	--koraal-tint: rgb(255 107 74 / 0.14);
-	--water: #5ab4ff;           /* water in het eetdagboek */
+	/* Pijlers en signalen */
+	--oranje: #f58a07;
+	--oranje-rand: #a85a00;
+	--oranje-tint: rgb(245 138 7 / 0.24);
+	--oranje-tekst: #733500;
+	--op-oranje: #1f1408;
+	--groen: #17502b;
+	--groen-tint: rgb(23 80 43 / 0.14);
+	--blauw: #1b4079;
+	--blauw-tint: rgb(27 64 121 / 0.14);
+	--rood: #861e13;
+	--rood-tint: rgb(134 30 19 / 0.13);
+	--geel: #594100;
+	--geel-tint: rgb(242 197 61 / 0.42);
+	--water: #0d566f;
+	--goed: #17502b;
+	--fout: #8a1030;
+	--fout-tint: rgb(138 16 48 / 0.14);
+	--op-kleur: #fff;           /* tekst op een vlak in een pijlerkleur */
 
-	/* Kleur — signaal */
-	--goed: #57e39a;
-	--let-op: #ffc24a;
-	--fout: #ff5c6c;
-	--fout-tint: rgb(255 92 108 / 0.14);
+	/* Toetsen */
+	--toets: #ecede9;
+	--toets-rand: #8d908a;
+	--diepte: 4px;
 
-	/* Rollen: componenten gebruiken alleen deze */
-	--achtergrond: var(--ijzer-1);
-	--vlak: var(--ijzer-2);
-	--vlak-hoog: var(--ijzer-3);
-	--lijn: var(--ijzer-4);
-	--lijn-sterk: var(--ijzer-5);
-	--tekst: var(--krijt-1);
-	--tekst-rustig: var(--krijt-2);
-	--tekst-gedempt: var(--krijt-3);
-	--accent: var(--volt);
-	--op-accent: var(--op-volt);
-	--accent-tekst: var(--volt-tekst);
-	--accent-tint: var(--volt-tint);
-	--grafiek: var(--volt);     /* volt in figuren, ringen en grafieken */
-	--schaduw: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.7);
+	/* Donkere kast rond een lcd; ook de balk met toetsen onderin */
+	--kast: #363a3f;
+	--kast-rand: #1f2225;
+	--kast-tekst: #eceee8;
+	--kast-gedempt: #bfc4bf;
 
-	/* Letter */
-	--letter-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', system-ui, sans-serif;
-	--letter-tekst: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--smal: 72%;        /* Archivo font-stretch voor koppen */
-	--breed: 118%;      /* Archivo font-stretch voor het woordmerk en grote cijfers */
+	/* Lcd */
+	--lcd: #a9b89c;
+	--lcd-rand: #7f8e74;
+	--lcd-inkt: #172015;
+	--lcd-gedempt: #2f3b2b;
 
-	--maat-xs: 0.75rem;    /* 12 labels */
-	--maat-s: 0.875rem;    /* 14 hulp, meta */
-	--maat-m: 1rem;        /* 16 tekst */
+	/* Papier uit de printer */
+	--papier: #f7f7f2;
+	--papier-inkt: #1d2023;
+	--papier-gedempt: #54585a;
+
+	--accent: var(--oranje);
+	--op-accent: var(--op-oranje);
+	--accent-tekst: var(--oranje-tekst);
+	--accent-tint: var(--oranje-tint);
+	--grafiek: var(--oranje-rand);
+	--focus: var(--tekst);
+
+	/* Letter: één familie, Saira. Breed voor koppen en toetsen, normaal voor tekst. */
+	--letter-display: 'Saira Variable', 'Saira', 'Arial Narrow', system-ui, sans-serif;
+	--letter-tekst: var(--letter-display);
+	--smal: 88%;
+	--breed: 112%;
+
+	--maat-xs: 0.8125rem;  /* 13 labels */
+	--maat-s: 0.9375rem;   /* 15 hulp, meta */
+	--maat-m: 1.0625rem;   /* 17 tekst */
 	--maat-l: 1.25rem;     /* 20 tussenkop */
-	--maat-xl: 1.75rem;    /* 28 kop */
-	--maat-2xl: 2.5rem;    /* 40 paginakop */
-	--maat-3xl: 3.75rem;   /* 60 groot cijfer */
-	--maat-4xl: 5.5rem;    /* 88 timer */
+	--maat-xl: 1.5rem;     /* 24 kop */
+	--maat-2xl: 2.125rem;  /* 34 paginakop */
+	--maat-3xl: 3.25rem;   /* 52 groot cijfer */
+	--maat-4xl: 5rem;      /* 80 */
 
 	/* Ruimte: stappen van 4px */
 	--r-1: 0.25rem;
@@ -87,77 +100,62 @@
 	--r-7: 3rem;
 	--r-8: 4rem;
 
-	/* Vorm */
-	--hoek-s: 6px;
-	--hoek-m: 12px;
-	--hoek-l: 20px;
-	--hoek-rond: 999px;
+	/* Vorm: strakke hoeken; een kast heeft één grote hoek, rechtsonder. */
+	--hoek-s: 3px;
+	--hoek-m: 5px;
+	--hoek-l: 7px;
+	--hoek-kast: 24px;
+	--hoek-rond: 4px;
 	--rand: 1px;
 
 	/* Beweging */
-	--snel: 120ms;
+	--snel: 80ms;
 	--gewoon: 200ms;
-	--traag: 360ms;
+	--traag: 600ms;
 	--veer: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 	/* Indeling */
 	--breedte-app: 40rem;
 	--breedte-breed: 68rem;
-	--tabbalk: 4.25rem;
+	--tabbalk: 4.5rem;
 }
 
-@media (prefers-color-scheme: light) {
-	:root:not([data-thema='donker']) {
-		color-scheme: light;
-		--achtergrond: #f4f3ee;
-		--vlak: #ffffff;
-		--vlak-hoog: #eceae3;
-		--lijn: #dedbd1;
-		--lijn-sterk: #c5c1b4;
-		--tekst: #0c0d10;
-		--tekst-rustig: #3d414b;
-		--tekst-gedempt: #6b6f79;
-		--volt-tekst: #4a6600;
-		--grafiek: #93c400;
-		--accent-tekst: var(--volt-tekst);
-		--volt-tint: rgb(150 190 0 / 0.16);
-		--accent-tint: var(--volt-tint);
-		--amber: #b37700;
-		--lila: #5b48d9;
-		--koraal: #d6401f;
-		--goed: #138a50;
-		--fout: #c8243a;
-		--schaduw: 0 1px 2px rgb(12 13 16 / 0.06), 0 10px 30px -18px rgb(12 13 16 / 0.35);
+/* Donker = zwarte kast. Twee keer dezelfde lijst: via het systeem en via data-thema. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-thema='licht']) {
+		color-scheme: dark;
+		--achtergrond: #212427; --vlak: #2d3135; --vlak-hoog: #3b4045; --lijn: #474c51; --lijn-sterk: #7d8387;
+		--tekst: #eceee8; --tekst-rustig: #cfd3ce; --tekst-gedempt: #b4b9b5;
+		--oranje-tint: rgb(245 138 7 / 0.2); --oranje-tekst: #ffb055;
+		--groen: #8fd69d; --groen-tint: rgb(143 214 157 / 0.15);
+		--blauw: #a3c5f5; --blauw-tint: rgb(163 197 245 / 0.15);
+		--rood: #ff9c86; --rood-tint: rgb(255 156 134 / 0.15);
+		--geel: #f4cd55; --geel-tint: rgb(244 205 85 / 0.16);
+		--water: #85d0e6; --goed: #8fd69d; --fout: #ffa3b1; --fout-tint: rgb(255 163 177 / 0.15); --op-kleur: #16181a;
+		--toets: #4b5157; --toets-rand: #111315;
+		--kast: #121416; --kast-rand: #000;
+		--lcd: #9fae92; --lcd-rand: #6d7a63;
+		--papier: #e6e6df;
+		--grafiek: var(--oranje);
 	}
 }
-
-:root[data-thema='licht'] {
-	color-scheme: light;
-	--achtergrond: #f4f3ee;
-	--vlak: #ffffff;
-	--vlak-hoog: #eceae3;
-	--lijn: #dedbd1;
-	--lijn-sterk: #c5c1b4;
-	--tekst: #0c0d10;
-	--tekst-rustig: #3d414b;
-	--tekst-gedempt: #6b6f79;
-	--volt-tekst: #4a6600;
-	--grafiek: #93c400;
-	--accent-tekst: var(--volt-tekst);
-	--volt-tint: rgb(150 190 0 / 0.16);
-	--accent-tint: var(--volt-tint);
-	--amber: #b37700;
-	--lila: #5b48d9;
-	--koraal: #d6401f;
-	--goed: #138a50;
-	--fout: #c8243a;
-	--schaduw: 0 1px 2px rgb(12 13 16 / 0.06), 0 10px 30px -18px rgb(12 13 16 / 0.35);
+:root[data-thema='donker'] {
+	color-scheme: dark;
+	--achtergrond: #212427; --vlak: #2d3135; --vlak-hoog: #3b4045; --lijn: #474c51; --lijn-sterk: #7d8387;
+	--tekst: #eceee8; --tekst-rustig: #cfd3ce; --tekst-gedempt: #b4b9b5;
+	--oranje-tint: rgb(245 138 7 / 0.2); --oranje-tekst: #ffb055;
+	--groen: #8fd69d; --groen-tint: rgb(143 214 157 / 0.15);
+	--blauw: #a3c5f5; --blauw-tint: rgb(163 197 245 / 0.15);
+	--rood: #ff9c86; --rood-tint: rgb(255 156 134 / 0.15);
+	--geel: #f4cd55; --geel-tint: rgb(244 205 85 / 0.16);
+	--water: #85d0e6; --goed: #8fd69d; --fout: #ffa3b1; --fout-tint: rgb(255 163 177 / 0.15); --op-kleur: #16181a;
+	--toets: #4b5157; --toets-rand: #111315;
+	--kast: #121416; --kast-rand: #000;
+	--lcd: #9fae92; --lcd-rand: #6d7a63;
+	--papier: #e6e6df;
+	--grafiek: var(--oranje);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root {
-		--snel: 0ms;
-		--gewoon: 0ms;
-		--traag: 0ms;
-	}
+	:root { --snel: 0ms; --gewoon: 0ms; --traag: 0ms; }
 }
