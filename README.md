@@ -14,7 +14,7 @@ Persoonlijke sportapp: gym is de hoofdzaak, cardio is extra, groei komt uit gym 
 - **Slaap uit Apple Gezondheid:** een opdracht op je iPhone stuurt elke ochtend je slaap (met fasen) en eventueel je gewicht. Zie `docs/gezondheid.md`.
 - **Hardlopen:** loopjes importeren (GPX/TCX/FIT, Strava-export), kaart, welk deel van de straten in je buurt je al kent, en ontdekrondjes over straten waar je nog niet liep (met GPX). Zie `docs/hardlopen.md`.
 - **Logboek, doelen, overzicht eten en slaap, cardio.** Cardio voer je zelf in; Strava koppelen kan, maar hoeft niet.
-- **Accounts:** inloggen, uitnodigingen, apparaten beheren, wachtwoord wijzigen, export, account verwijderen.
+- **Accounts:** inloggen, uitnodigingen, apparaten beheren, wachtwoord wijzigen, export, account verwijderen. Toestemming voor gezondheidsgegevens geven en intrekken (`/toestemming`); `/privacy` en `/impressum` zijn ook zonder inloggen te lezen.
 
 ## Op je laptop draaien
 

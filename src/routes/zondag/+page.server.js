@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { doe } from '#lib/server/db.js';
 import * as data from '#lib/server/data.js';
+import { magGezondheid, magWaarden, GEEN_TOESTEMMING } from '#lib/server/toestemming.js';
 import { oefening, PER_SLUG } from '#lib/oefeningen.js';
 import { alle } from '#lib/server/db.js';
 import { volume, vultAan } from '#lib/volume.js';
@@ -22,6 +23,8 @@ export const load = ({ locals }) => {
 	const trend = gewichtsTrend(data.wegingen(g, plusDagen(d, -21)), d);
 	return {
 		titel: 'Zondag-check',
+		// Zonder toestemming geen gemiddelden invullen: die zouden als nieuwe waarde worden geweigerd.
+		vulIn: magGezondheid(g),
 		datum: d,
 		week,
 		volgendeWeek,
@@ -124,6 +127,7 @@ export const actions = {
 		const f = await request.formData();
 		const w = { slaap: num(f.get('slaap'), 0, 16), energie: num(f.get('energie'), 1, 10), gewicht: num(f.get('gewicht'), 20, 300) };
 		if (Object.values(w).includes(undefined)) return fail(400, { weekFout: 'Een van de getallen klopt niet.' });
+		if (!magWaarden(locals.gebruiker.id, w, data.week(locals.gebruiker.id, vandaag()).weekregel)) return fail(403, { weekFout: GEEN_TOESTEMMING });
 		doe(
 			`INSERT INTO weekregels (gebruiker_id, week, slaap, energie, gewicht, gemist, notitie) VALUES (?, ?, ?, ?, ?, ?, ?)
 			 ON CONFLICT (gebruiker_id, week) DO UPDATE SET slaap = excluded.slaap, energie = excluded.energie, gewicht = excluded.gewicht, gemist = excluded.gemist, notitie = excluded.notitie`,

@@ -197,9 +197,9 @@
 	<section class="stapel">
 		<div class="rij"><span class="stap">4</span><h2>Weekregel</h2></div>
 		<form method="POST" action="?/weekregel" class="kaart raster twee" use:enhance={bewaar}>
-			<label class="veld"><span>Slaap gem. (uur)</span><input name="slaap" inputmode="decimal" value={wr.slaap ?? (slaapGem ? getal(Math.round(slaapGem * 10) / 10) : '')} placeholder="8" /></label>
+			<label class="veld"><span>Slaap gem. (uur)</span><input name="slaap" inputmode="decimal" value={wr.slaap ?? (data.vulIn && slaapGem ? getal(Math.round(slaapGem * 10) / 10) : '')} placeholder="8" /></label>
 			<label class="veld"><span>Energie (1–10)</span><input name="energie" inputmode="numeric" value={wr.energie ?? ''} placeholder="7" /></label>
-			<label class="veld"><span>Gewicht (kg)</span><input name="gewicht" inputmode="decimal" value={wr.gewicht ?? (gewichtGem ? getal(Math.round(gewichtGem * 10) / 10) : '')} /></label>
+			<label class="veld"><span>Gewicht (kg)</span><input name="gewicht" inputmode="decimal" value={wr.gewicht ?? (data.vulIn && gewichtGem ? getal(Math.round(gewichtGem * 10) / 10) : '')} /></label>
 			<label class="veld"><span>Gemist</span><input name="gemist" value={wr.gemist ?? ''} placeholder="bv. do (ziek)" /></label>
 			<label class="veld" style="grid-column: 1 / -1"><span>Notitie</span><input name="notitie" value={wr.notitie ?? ''} /></label>
 			<button class="knop primair" style="grid-column: 1 / -1">{form?.weekOk ? 'Opgeslagen ✓' : 'Weekregel opslaan'}</button>

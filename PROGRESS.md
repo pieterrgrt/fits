@@ -32,7 +32,7 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app fits-
 ## Beslissingen (2026-11-01)
 - **Geen BRouter**: Fits routeert zelf over het OSM-wegennet dat het toch al ophaalt voor de dekking. Geen extra service, docker-compose.yml blijft ongemoeid. BRouter kan later alsnog als het beter moet (hoogte, ondergrond).
 - **nginx `client_max_body_size 2m`**: niet aangepast (buiten de repo); de browser pakt uploads in en stuurt ze in porties.
-- **Overpass**: publieke servers zijn wisselend vol; Fits vraagt er twee tegelijk, met tijdslimieten onder de 60 s van nginx. Betrouwbaarder: eigen Overpass of een OSM-extract (Geofabrik) op de server.
+- **Overpass**: de publieke server is wisselend vol; Fits vraagt alleen overpass-api.de, met een tijdslimiet onder de 60 s van nginx. Betrouwbaarder: eigen Overpass of een OSM-extract (Geofabrik) op de server.
 
 ## Wacht op
 - Strava-export van Pieter: te groot om via de chat te sturen. Alleen `activities/` en `activities.csv` zijn nodig; naar de server kopiëren (scp/rsync) naar `~/repos/fits/data/strava-export/`, dan importeren met `FITS_SPOREN` op die map.

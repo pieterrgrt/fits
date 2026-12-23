@@ -399,6 +399,17 @@ const MIGRATIES = [
 		einde INTEGER NOT NULL,                      -- ms sinds 1970, servertijd
 		pad TEXT NOT NULL                            -- pagina die opent als je op de melding tikt
 	);
+	`,
+	// 10: toestemming voor gezondheidsgegevens (art. 9 AVG), als logboek: de laatste rij geldt. Alleen toevoegend.
+	`
+	CREATE TABLE toestemmingen (
+		id INTEGER PRIMARY KEY,
+		gebruiker_id INTEGER NOT NULL REFERENCES gebruikers(id) ON DELETE CASCADE,
+		antwoord TEXT NOT NULL CHECK (antwoord IN ('ja', 'nee')),  -- 'nee' = niet gegeven of ingetrokken
+		versie TEXT NOT NULL,                        -- versie van de tekst (src/lib/toestemming.js)
+		moment TEXT NOT NULL DEFAULT (datetime('now'))
+	);
+	CREATE INDEX toestemmingen_gebruiker ON toestemmingen (gebruiker_id, id);
 	`
 ];
 

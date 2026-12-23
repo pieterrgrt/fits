@@ -16,7 +16,8 @@ export const actions = {
 		const email = String(f.get('email') ?? '').trim().toLowerCase();
 		const wachtwoord = String(f.get('wachtwoord') ?? '');
 		const code = String(f.get('code') ?? '').trim().toUpperCase();
-		const terug = { naam, email, code };
+		const gezondheid = f.get('gezondheid') === 'ja';
+		const terug = { naam, email, code, gezondheid };
 
 		if (teVeel(`registreren|${getClientAddress()}`, 10)) return fail(429, { ...terug, fout: 'Te veel pogingen. Probeer het later opnieuw.' });
 		if (!naam || naam.length > 60) return fail(400, { ...terug, fout: 'Vul je naam in.' });
@@ -34,7 +35,7 @@ export const actions = {
 				return fail(400, { ...terug, fout: 'Die uitnodigingscode klopt niet of is verlopen.' });
 			}
 		}
-		const id = await maakGebruiker({ naam, email, wachtwoord, rol: eerste ? 'beheerder' : 'lid' });
+		const id = await maakGebruiker({ naam, email, wachtwoord, rol: eerste ? 'beheerder' : 'lid', gezondheid });
 		if (!eerste) transactie(() => doe('UPDATE uitnodigingen SET gebruikt_door = ? WHERE code = ?', id, code));
 		cookies.set(COOKIE, maakSessie(id, request.headers.get('user-agent')), cookieOpties(!dev));
 		redirect(303, '/?welkom');

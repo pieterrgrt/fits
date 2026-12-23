@@ -2,9 +2,10 @@ import { fail, redirect } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import { een } from '#lib/server/db.js';
 import { klopt, nepControle, maakSessie, cookieOpties, COOKIE, teVeel, telPoging, wisPogingen } from '#lib/server/auth.js';
+import { moetVragen } from '#lib/server/toestemming.js';
 import { aantalGebruikers } from '#lib/server/gebruikers.js';
 
-const veiligNaar = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/');
+import { veiligNaar } from '#lib/naar.js';
 
 export const load = ({ locals, url }) => {
 	if (locals.gebruiker) redirect(303, veiligNaar(url.searchParams.get('naar')));
@@ -28,6 +29,8 @@ export const actions = {
 		}
 		wisPogingen(sleutel);
 		cookies.set(COOKIE, maakSessie(g.id, request.headers.get('user-agent')), cookieOpties(!dev));
-		redirect(303, veiligNaar(url.searchParams.get('naar')));
+		const naar = veiligNaar(url.searchParams.get('naar'));
+		// Nog geen antwoord op deze tekst (accounts van vóór het vinkje): eerst vragen.
+		redirect(303, moetVragen(g.id) ? `/toestemming?naar=${encodeURIComponent(naar)}` : naar);
 	}
 };

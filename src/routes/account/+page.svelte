@@ -115,6 +115,12 @@
 	{/if}
 
 	<section class="kaart stapel">
+		<h3>Gezondheidsgegevens</h3>
+		<p class="klein rustig" style="margin:0">{data.toestemming === 'ja' ? 'Je gaf toestemming om ze te bewaren.' : data.toestemming === 'nee' ? 'Geen toestemming: Fits bewaart geen nieuwe gezondheidsgegevens.' : 'Je hebt nog geen antwoord gegeven.'}</p>
+		<a class="knop klein omlijnd" style="align-self: flex-start" href="/toestemming">{data.toestemming === 'ja' ? 'Bekijken of intrekken' : 'Toestemming geven'}</a>
+	</section>
+
+	<section class="kaart stapel">
 		<h3>Je gegevens</h3>
 		<a class="knop omlijnd" href="/account/export" download><Icoon naam="download" grootte={18} /> Alles downloaden (JSON)</a>
 		<details>
@@ -139,6 +145,7 @@
 	</section>
 
 	<form method="POST" action="/uitloggen" onsubmit={() => navigator.serviceWorker?.controller?.postMessage('uitgelogd')}><button class="knop omlijnd vol-breed"><Icoon naam="uit" grootte={18} /> Uitloggen</button></form>
+	<p class="klein gedempt" style="text-align:center; margin:0"><a href="/privacy">Privacy</a> · <a href="/impressum">Impressum</a></p>
 </main>
 
 <style>

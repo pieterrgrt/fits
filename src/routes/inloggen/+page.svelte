@@ -22,6 +22,7 @@
 	</form>
 	<p class="klein gedempt midden">Nog geen account? Je hebt een <a href="/registreren">uitnodigingscode</a> nodig.</p>
 	<p class="klein gedempt midden">Fits is een project van <a href="https://alduslab.eu">Aldus</a>.</p>
+	<p class="klein gedempt midden"><a href="/privacy">Privacy</a> · <a href="/impressum">Impressum</a></p>
 </main>
 
 <style>

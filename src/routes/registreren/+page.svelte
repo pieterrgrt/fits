@@ -1,5 +1,6 @@
 <script>
 	import { enhance } from '$app/forms';
+	import { TEKST, ZONDER } from '#lib/toestemming.js';
 	import Beeldmerk from '#lib/Beeldmerk.svelte';
 	let { data, form } = $props();
 </script>
@@ -20,13 +21,18 @@
 		{#if !data.eerste}
 			<label class="veld"><span>Uitnodigingscode</span><input name="code" autocomplete="off" required value={form?.code ?? data.code} style="text-transform: uppercase; letter-spacing: 0.1em" /></label>
 		{/if}
+		<label class="vinkje toestemming"><input type="checkbox" name="gezondheid" value="ja" checked={form?.gezondheid ?? false} aria-describedby="zonder" /> <span>{TEKST}</span></label>
+		<p class="klein gedempt" id="zonder" style="margin:0">Niet verplicht. {ZONDER} Meer in de <a href="/privacy">privacyverklaring</a>.</p>
 		<button class="knop primair groot vol-breed">Account maken</button>
 		<p class="klein gedempt" style="margin:0">Je krijgt meteen het schema Push/Pull/Legs met je startgewichten. Alles is daarna aan te passen.</p>
 	</form>
 	<p class="klein gedempt" style="text-align:center">Al een account? <a href="/inloggen">Inloggen</a></p>
+	<p class="klein gedempt" style="text-align:center"><a href="/privacy">Privacy</a> · <a href="/impressum">Impressum</a></p>
 </main>
 
 <style>
 	.deur { max-width: 26rem; margin: 0 auto; padding: var(--r-7) var(--r-4); display: flex; flex-direction: column; gap: var(--r-5); }
+	.toestemming { align-items: flex-start; }
+	.toestemming input { flex: none; margin: 0.15em 0 0; }
 	.merk { display: flex; flex-direction: column; align-items: center; gap: var(--r-3); text-align: center; }
 </style>
