@@ -16,14 +16,14 @@
 			<li><strong>Training:</strong> je schema, trainingen en sets, doelen, weekregels en notities.</li>
 			<li><strong>Lichaam en eten,</strong> als je die invult of koppelt: gewicht, slaap (ook slaapfasen), energie, eten, water, vasten en voortgangsfoto’s.</li>
 			<li><strong>Hardlopen en cardio,</strong> als je die gebruikt: activiteiten (met hartslag als die van Strava komt), geüploade GPX-, TCX- en FIT-bestanden (met alles wat je horloge erin zette, zoals hartslag), routes en opgeslagen rondjes. Daar staan plaatsen en tijden in.</li>
-			<li><strong>Koppelingen:</strong> sleutels voor Apple Gezondheid en de widget (alleen als hash, met de eerste tekens om ze te herkennen), toegangssleutels en je naam van Strava, en het adres waarop je telefoon of browser meldingen ontvangt.</li>
+			<li><strong>Koppelingen:</strong> sleutels voor Apple Gezondheid en de widget (alleen als hash, met de eerste tekens om ze te herkennen), van Strava de toegangssleutels, je naam, je atleetnummer en wat Fits daar mag, en het adres waarop je telefoon of browser meldingen ontvangt.</li>
 		</ul>
 	</section>
 
 	<section>
 		<h2>Waarom</h2>
-		<p>Om Fits voor je te laten werken (art. 6 lid 1 onder b AVG). Gewicht, slaap, energie, eten, water, vasten, hartslag en foto’s van je lichaam zijn gegevens over je gezondheid; die verwerken we alleen met je uitdrukkelijke toestemming (art. 9 lid 2 onder a AVG). Die vraagt Fits als je een account maakt. Had je al een account voordat deze tekst er stond, dan vraagt Fits het als je de volgende keer inlogt.</p>
-		<p>Je kunt je toestemming altijd intrekken onder Account. Fits bewaart dan geen nieuwe gezondheidsgegevens meer. Wat er al staat, blijft staan tot je het weghaalt, je account verwijdert of ons vraagt het te wissen. Wat we vóór het intrekken deden, blijft rechtmatig.</p>
+		<p>Om Fits voor je te laten werken (art. 6 lid 1 onder b AVG). Gewicht, slaap, energie, eten, water, vasten, hartslag en foto’s van je lichaam zijn gegevens over je gezondheid; die verwerken we op grond van je uitdrukkelijke toestemming (art. 9 lid 2 onder a AVG). Die vraagt Fits als je een account maakt. Had je al een account voordat deze tekst er stond, dan vraagt Fits het als je de volgende keer inlogt. Tot je antwoord geeft, gaat Fits met die gegevens door zoals het deed; antwoorden kan ook meteen onder Account.</p>
+		<p>Je kunt je toestemming altijd intrekken onder Account. Fits bewaart dan geen nieuwe gezondheidsgegevens meer. Wat er al staat, blijft staan tot het gewist wordt. Eten en foto’s haal je zelf weg, net als de slaap, het gewicht en het water van vandaag; de rest wissen we als je het ons vraagt of als je je account verwijdert. Wat we vóór het intrekken deden, blijft rechtmatig.</p>
 	</section>
 
 	<section>
@@ -60,7 +60,7 @@
 
 	<section>
 		<h2>Je rechten</h2>
-		<p>Onder Account download je je gegevens als JSON-bestand. Foto’s, de geüploade bestanden zelf, je ingelogde apparaten en je koppelingen zitten daar niet in; die vraag je per mail op. Je kunt je gegevens inzien, laten verbeteren of verwijderen, de verwerking laten beperken, bezwaar maken en ze laten overdragen (art. 15–21 AVG). Mail daarvoor naar <a href="mailto:pieter@regoort.me">pieter@regoort.me</a>. Je kunt ook klagen bij de Berliner Beauftragte für Datenschutz und Informationsfreiheit of bij de toezichthouder in je eigen land.</p>
+		<p>Onder Account download je je gegevens als JSON-bestand. Foto’s, de geüploade bestanden zelf, je ingelogde apparaten, je koppelingen en enkele instellingen (zoals je eetdoelen en favoriete producten) zitten daar niet in; die vraag je per mail op. Je kunt je gegevens inzien, laten verbeteren of verwijderen, de verwerking laten beperken, bezwaar maken en ze laten overdragen (art. 15–21 AVG). Mail daarvoor naar <a href="mailto:pieter@regoort.me">pieter@regoort.me</a>. Je kunt ook klagen bij de Berliner Beauftragte für Datenschutz und Informationsfreiheit of bij de toezichthouder in je eigen land.</p>
 	</section>
 
 	<p class="klein gedempt">Stand: 23 december 2026.</p>

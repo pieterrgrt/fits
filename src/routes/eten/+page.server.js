@@ -1,7 +1,8 @@
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { doe } from '#lib/server/db.js';
 import { geldigeDatum, doelenVan } from '#lib/server/etendoelen.js';
 import * as eten from '#lib/server/eten.js';
+import { magGezondheid } from '#lib/server/toestemming.js';
 import * as data from '#lib/server/data.js';
 import { MAALTIJDEN } from '#lib/voeding.js';
 import { vandaag, plusDagen } from '#lib/datum.js';
@@ -22,6 +23,7 @@ export const load = ({ locals, url }) => {
 	};
 };
 
+const VRAAG = '/toestemming?nodig&naar=%2Feten';
 const maaltijdOk = (m) => MAALTIJDEN.some((x) => x.id === m);
 
 export const actions = {
@@ -33,6 +35,7 @@ export const actions = {
 	water: async ({ request, locals }) => {
 		const f = await request.formData();
 		const datum = geldigeDatum(String(f.get('datum')));
+		if (!(Number(f.get('ml')) < 0) && !magGezondheid(locals.gebruiker.id)) redirect(303, VRAAG);
 		const nu = data.dagregel(locals.gebruiker.id, datum).water ?? 0;
 		const nieuw = Math.max(0, Math.min(8000, nu + Number(f.get('ml') || 0)));
 		doe(
@@ -66,6 +69,7 @@ export const actions = {
 		const nu = eten.vastenNu(locals.gebruiker.id);
 		if (nu) doe("UPDATE vasten SET eind = ? WHERE id = ?", new Date().toISOString(), nu.id);
 		else {
+			if (!magGezondheid(locals.gebruiker.id)) redirect(303, VRAAG);
 			const uren = [12, 14, 16, 18, 20].includes(Number(f.get('uren'))) ? Number(f.get('uren')) : 16;
 			doe('INSERT INTO vasten (gebruiker_id, begin, doel_uren) VALUES (?, ?, ?)', locals.gebruiker.id, new Date().toISOString(), uren);
 		}

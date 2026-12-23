@@ -27,7 +27,7 @@ const inloggen = () => ik.formulier('/inloggen?naar=%2Flogboek', { email: ACCOUN
 
 test('veiligNaar: alleen paden binnen Fits', () => {
 	assert.equal(veiligNaar('/eten?datum=1'), '/eten?datum=1');
-	for (const n of ['//evil.test', '/\\evil.test', 'https://evil.test', '', null]) assert.equal(veiligNaar(n), '/');
+	for (const n of ['//evil.test', '/\t/evil.test', '/\\evil.test', 'https://evil.test', '', null]) assert.equal(veiligNaar(n), '/');
 });
 
 test('privacy en impressum zonder inloggen, gelinkt vanaf aanmelden', opties, async () => {
@@ -71,21 +71,37 @@ test('intrekken: niets nieuws bewaren, wat er staat blijft', opties, async () =>
 	assert.deepEqual(antwoorden().map((a) => a.antwoord), ['ja', 'nee']);
 
 	for (const [pad, velden] of [
-		['/?/dagregel', { datum: '2026-12-01', slaap: 5 }],
-		['/zondag?/weekregel', { slaap: 5 }],
 		['/voeding?/kcal', { kcal: 2500 }],
 		['/fotos?/nieuw', { datum: '2026-12-01' }],
 		['/eten?/water', { datum: '2026-12-01', ml: 250 }],
-		['/eten/toevoegen?maaltijd=lunch&/snel', { kcal: 100 }],
-		['/eten/doelen', { gewicht: 80 }]
+		['/eten?/vasten', { uren: 16 }],
+		['/eten/toevoegen?maaltijd=lunch&/snel', { kcal: 100 }]
 	]) {
 		const r = await ik.formulier(pad, velden);
 		assert.equal(r.status, 303, pad);
 		assert.match(r.headers.get('location'), /^\/toestemming\?nodig&naar=/, pad);
 	}
+	for (const [pad, velden] of [
+		['/?/dagregel', { datum: '2026-12-01', slaap: 5 }],
+		['/zondag?/weekregel', { slaap: 5 }],
+		['/eten/doelen', { gewicht: 80 }]
+	]) {
+		const r = await ik.formulier(pad, velden);
+		assert.equal(r.status, 403, pad);
+		assert.match(await r.text(), /geen toestemming/, pad);
+	}
 	assert.equal((await stuur()).status, 403);
 	assert.equal(slaap(), 8, 'bestaande gegevens blijven');
 	assert.equal(db.prepare('SELECT count(*) AS n FROM weekregels').get().n + db.prepare('SELECT count(*) AS n FROM eetregels').get().n, 0);
+
+	// Leegmaken kan wel, en de rest van de weekregel ook.
+	await ik.formulier('/?/dagregel', { datum: '2026-12-01', slaap: '' });
+	assert.equal(slaap(), null);
+	assert.equal((await ik.formulier('/zondag?/weekregel', { notitie: 'druk' })).status, 200);
+	assert.equal((await ik.formulier('/eten/doelen', { gewicht: '', vet: 30 })).status, 200);
+	db.prepare('UPDATE dagregels SET water = 500 WHERE datum = ?').run('2026-12-01');
+	assert.equal((await ik.formulier('/eten?/water', { datum: '2026-12-01', ml: -250 })).status, 200);
+	assert.equal(db.prepare('SELECT water FROM dagregels WHERE datum = ?').get('2026-12-01').water, 250);
 
 	// Weghalen en gewone dingen blijven werken.
 	assert.equal((await ik.formulier('/eten?/weg', { id: 1 })).status, 200);

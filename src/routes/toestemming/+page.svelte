@@ -19,7 +19,7 @@
 	{#if gegeven}
 		<section class="kaart stapel">
 			<p style="margin:0">Je gaf toestemming op {data.stand.moment.slice(0, 16)} (UTC), voor de tekst van {data.stand.versie}.</p>
-			<p class="klein rustig" style="margin:0">Trek je die in, dan bewaart Fits geen nieuwe gezondheidsgegevens meer, ook niet uit Apple Gezondheid en Strava. Wat er al staat, blijft staan tot je het weghaalt, je account verwijdert of ons vraagt het te wissen.</p>
+			<p class="klein rustig" style="margin:0">Trek je die in, dan bewaart Fits geen nieuwe gezondheidsgegevens meer, ook niet uit Apple Gezondheid en Strava. Wat er al staat, blijft staan tot het gewist wordt. Eten en foto’s haal je zelf weg, net als de slaap, het gewicht en het water van vandaag; de rest wissen we als je het ons vraagt of als je je account verwijdert.</p>
 			<form method="POST" action={actie('nee')} use:enhance><button class="knop gevaar">Toestemming intrekken</button></form>
 		</section>
 	{:else}

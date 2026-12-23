@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { doe } from '#lib/server/db.js';
 import * as data from '#lib/server/data.js';
+import { magWaarden, GEEN_TOESTEMMING } from '#lib/server/toestemming.js';
 import * as eten from '#lib/server/eten.js';
 import { doelenVan } from '#lib/server/etendoelen.js';
 import { vandaag, weekdag, plusDagen } from '#lib/datum.js';
@@ -155,6 +156,7 @@ export const actions = {
 		const waarden = { slaap: getalOfNull(f.get('slaap'), 0, 16), gewicht: getalOfNull(f.get('gewicht'), 20, 300) };
 		if (Object.values(waarden).includes(undefined)) return fail(400, { dagFout: 'Een van de getallen klopt niet.' });
 		const oud = data.dagregel(locals.gebruiker.id, datum);
+		if (!magWaarden(locals.gebruiker.id, waarden, oud)) return fail(403, { dagFout: GEEN_TOESTEMMING });
 		// Slaap die je zelf aanpast, is daarna van jou (niet meer uit Gezondheid).
 		const bron = waarden.slaap === oud.slaap ? (oud.slaap_bron ?? null) : waarden.slaap == null ? null : 'zelf';
 		doe(
