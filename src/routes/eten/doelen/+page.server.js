@@ -1,14 +1,14 @@
 import { fail } from '@sveltejs/kit';
 import { een, doe } from '#lib/server/db.js';
 import { doelenVan } from '#lib/server/etendoelen.js';
-import { magWaarden, GEEN_TOESTEMMING } from '#lib/server/toestemming.js';
+import { magGezondheid, magWaarden, GEEN_TOESTEMMING } from '#lib/server/toestemming.js';
 import { laatsteGewicht } from '#lib/server/data.js';
 
 export const load = ({ locals }) => {
 	const r = een('SELECT gewicht, onderhoud, doel_kcal, doel_water, macro FROM gebruikers WHERE id = ?', locals.gebruiker.id);
 	return {
 		titel: 'Doelen eten',
-		profiel: { ...r, gewicht: laatsteGewicht(locals.gebruiker.id)?.gewicht ?? r.gewicht, vet: r.macro ? JSON.parse(r.macro).vet : 25 },
+		profiel: { ...r, gewicht: (magGezondheid(locals.gebruiker.id) ? laatsteGewicht(locals.gebruiker.id)?.gewicht : null) ?? r.gewicht, vet: r.macro ? JSON.parse(r.macro).vet : 25 },
 		doelen: doelenVan(locals.gebruiker.id)
 	};
 };

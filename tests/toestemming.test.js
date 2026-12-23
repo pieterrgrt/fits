@@ -103,6 +103,17 @@ test('intrekken: niets nieuws bewaren, wat er staat blijft', opties, async () =>
 	assert.equal((await ik.formulier('/eten?/water', { datum: '2026-12-01', ml: -250 })).status, 200);
 	assert.equal(db.prepare('SELECT water FROM dagregels WHERE datum = ?').get('2026-12-01').water, 250);
 
+	// Formulieren zoals ze geladen worden (voorgevuld), met alleen iets anders dan gezondheid gewijzigd.
+	db.prepare("INSERT INTO dagregels (gebruiker_id, datum, slaap, gewicht) VALUES (1, date('now'), 7.3, 80)").run();
+	const geladen = async (pad, namen) => {
+		const html = await (await ik.get(pad)).text();
+		return Object.fromEntries(namen.map((n) => [n, html.match(new RegExp(`<input name="${n}"[^>]*>`))[0].match(/ value="([^"]*)"/)?.[1] ?? '']));
+	};
+	const week = await geladen('/zondag', ['slaap', 'energie', 'gewicht', 'gemist']);
+	assert.equal((await ik.formulier('/zondag?/weekregel', { ...week, notitie: 'nog drukker' })).status, 200);
+	const doelen = await geladen('/eten/doelen', ['gewicht', 'onderhoud', 'doel_kcal', 'vet']);
+	assert.equal((await ik.formulier('/eten/doelen', { ...doelen, doel_water: 3000 })).status, 200);
+
 	// Weghalen en gewone dingen blijven werken.
 	assert.equal((await ik.formulier('/eten?/weg', { id: 1 })).status, 200);
 	assert.equal((await ik.formulier('/doelen?/nieuw', { tekst: 'Test' })).status, 200);

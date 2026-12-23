@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { doe } from '#lib/server/db.js';
 import * as data from '#lib/server/data.js';
-import { magWaarden, GEEN_TOESTEMMING } from '#lib/server/toestemming.js';
+import { magGezondheid, magWaarden, GEEN_TOESTEMMING } from '#lib/server/toestemming.js';
 import { oefening, PER_SLUG } from '#lib/oefeningen.js';
 import { alle } from '#lib/server/db.js';
 import { volume, vultAan } from '#lib/volume.js';
@@ -23,6 +23,8 @@ export const load = ({ locals }) => {
 	const trend = gewichtsTrend(data.wegingen(g, plusDagen(d, -21)), d);
 	return {
 		titel: 'Zondag-check',
+		// Zonder toestemming geen gemiddelden invullen: die zouden als nieuwe waarde worden geweigerd.
+		vulIn: magGezondheid(g),
 		datum: d,
 		week,
 		volgendeWeek,
