@@ -37,7 +37,7 @@
 	const gekozen = $derived(rondjes[keuze] ?? null);
 
 	// Het wegennet wordt nog opgehaald: vanzelf opnieuw vragen tot het er is.
-	// Lukt het ophalen drie keer achter elkaar niet, dan stoppen (de Overpass-servers zijn dan even vol).
+	// Lukt het ophalen drie keer achter elkaar niet, dan stoppen (Overpass is dan even vol).
 	let mislukt = 0;
 	$effect(() => {
 		if (!form?.laden || bezig) return;

@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { FITS_SPOREN } from '$app/env/private';
 import { map, een, alle, doe, transactie } from './db.js';
+import { magGezondheid } from './toestemming.js';
 import { lees, leesFit, isFit, samenvatting, vereenvoudig, codeer, decodeer, lokaal, stravaIndex, sleutelVan } from '#lib/spoor.js';
 
 export const sporenMap = FITS_SPOREN ?? path.join(map, 'sporen');
@@ -60,7 +61,8 @@ export function importeer(gebruikerId, ruw, bestand, { bron = 'upload', naam = n
 	soort = soort || s.soort || 'Run';
 	naam = (naam || s.naam || '').trim().slice(0, 120) || null;
 
-	if (bewaren) {
+	// Het bestand zelf kan je hartslag bevatten; zonder toestemming blijft alleen de route over.
+	if (bewaren && magGezondheid(gebruikerId)) {
 		fs.mkdirSync(uploadMap(gebruikerId), { recursive: true });
 		const ext = u.fit ? 'fit' : u.tekst.slice(0, 2000).includes('TrainingCenterDatabase') ? 'tcx' : 'gpx';
 		fs.writeFileSync(path.join(uploadMap(gebruikerId), `${hash}.${ext}`), u.buf);

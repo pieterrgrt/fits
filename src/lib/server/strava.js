@@ -5,6 +5,7 @@
 */
 import { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET } from '$app/env/private';
 import { een, doe, transactie } from './db.js';
+import { magGezondheid } from './toestemming.js';
 import { vandaag, plusDagen } from '#lib/datum.js';
 
 const API = 'https://www.strava.com/api/v3';
@@ -60,6 +61,7 @@ export async function sync(gebruikerId, { dagen = 56 } = {}) {
 	const s = stravaVan(gebruikerId);
 	const vanaf = s?.laatst_gesynct ? plusDagen(s.laatst_gesynct.slice(0, 10), -3) : plusDagen(vandaag(), -dagen);
 	const na = Math.floor(new Date(vanaf + 'T00:00:00Z').getTime() / 1000);
+	const metHartslag = magGezondheid(gebruikerId);
 	let pagina = 1;
 	let aantal = 0;
 	for (;;) {
@@ -70,9 +72,9 @@ export async function sync(gebruikerId, { dagen = 56 } = {}) {
 				if (een('SELECT 1 FROM trainingen WHERE strava_id = ?', String(a.id))) continue;
 				doe(
 					`INSERT INTO activiteiten (id, gebruiker_id, soort, naam, datum, begin, duur, afstand, hartslag, hoogte) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-					 ON CONFLICT (id) DO UPDATE SET soort = excluded.soort, naam = excluded.naam, duur = excluded.duur, afstand = excluded.afstand, hartslag = excluded.hartslag, hoogte = excluded.hoogte`,
+					 ON CONFLICT (id) DO UPDATE SET soort = excluded.soort, naam = excluded.naam, duur = excluded.duur, afstand = excluded.afstand, hartslag = COALESCE(excluded.hartslag, activiteiten.hartslag), hoogte = excluded.hoogte`,
 					String(a.id), gebruikerId, a.sport_type ?? a.type, a.name, a.start_date_local.slice(0, 10), a.start_date_local,
-					a.moving_time ?? null, a.distance ?? null, a.average_heartrate ?? null, a.total_elevation_gain ?? null
+					a.moving_time ?? null, a.distance ?? null, (metHartslag ? a.average_heartrate : null) ?? null, a.total_elevation_gain ?? null
 				);
 				aantal++;
 			}

@@ -26,7 +26,7 @@ Fits haalt het wegennet (straten en paden waar je mag lopen) uit OpenStreetMap v
 
 - **Dekking**: hoeveel meter straat je kent in de vakken waar je liep, en hoeveel straatnamen. Stoepen, oversteekplaatsen, trappen, fietspaden en parkeerweggetjes tellen niet mee als straat (je kunt er wel over lopen).
 - Na importeren legt Fits nieuwe loopjes vanzelf op straten; met **Bijwerken** gaat het verder. Elke ronde duurt hooguit ~40 seconden; de pagina gaat vanzelf door tot alles klaar is.
-- Overpass is een gratis, publieke dienst en soms vol. Fits vraagt overpass-api.de en een mirror tegelijk en neemt het eerste antwoord; lukt het niet, dan later opnieuw. Eigen Overpass-server: `OVERPASS_URL` in `.env`.
+- Overpass is een gratis, publieke dienst en soms vol. Fits vraagt alleen overpass-api.de; lukt het niet, dan later opnieuw. Eigen Overpass-server: `OVERPASS_URL` in `.env`.
 
 ## Ontdekrondje
 

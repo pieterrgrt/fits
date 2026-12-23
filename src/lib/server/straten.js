@@ -3,18 +3,18 @@
   je sporen op die straten leggen en ontdekrondjes maken.
 
   Ophalen gaat per cel van ~2 × 2 km en maar één keer; daarna werkt alles uit de eigen database.
-  De publieke Overpass-servers zijn soms vol: Fits probeert dan de volgende en gaat later verder.
+  De publieke Overpass-server is soms vol: Fits gaat dan later verder.
 */
 import { OVERPASS_URL } from '$app/env/private';
 import { een, alle, doe, transactie } from './db.js';
 import { codeer, decodeer, vereenvoudig } from '#lib/spoor.js';
 import { OVERPASS_QUERY, wegUitOsm, cellenIn, celGrenzen, celVan, rond, lengte, bemonster, gelopenSegmenten, Netwerk, ontdekrondjes } from '#lib/hardlopen/netwerk.js';
 
-const BRONNEN = OVERPASS_URL ? [OVERPASS_URL] : ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const BRON = OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
 const LOOPSOORTEN = ['Run', 'TrailRun', 'Walk', 'Hike'];
 
-async function vraag(bron, query, signal) {
-	const r = await fetch(bron, {
+async function vraag(query, signal) {
+	const r = await fetch(BRON, {
 		method: 'POST',
 		headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'Fits/1.0 (https://fits.alduslab.eu)' },
 		body: 'data=' + encodeURIComponent(query),
@@ -27,21 +27,18 @@ async function vraag(bron, query, signal) {
 }
 
 /**
- * Vraagt alle bronnen tegelijk en neemt het eerste goede antwoord (de publieke servers zijn wisselend druk).
+ * Vraagt het wegennet binnen deze grenzen op.
  * Stopt uiterlijk na `ms`, zodat een verzoek nooit langer duurt dan nginx wacht.
  */
 async function overpass(grenzen, ms) {
-	const query = OVERPASS_QUERY(grenzen);
 	const stop = new AbortController();
 	const klok = setTimeout(() => stop.abort(new Error('duurde te lang')), ms);
 	try {
-		return await Promise.any(BRONNEN.map((b) => vraag(b, query, stop.signal)));
+		return await vraag(OVERPASS_QUERY(grenzen), stop.signal);
 	} catch (e) {
-		const reden = e instanceof AggregateError ? e.errors.map((x) => x?.message ?? x).join(', ') : e.message;
-		throw new Error(`Het wegennet ophalen lukte niet (${reden}).`);
+		throw new Error(`Het wegennet ophalen lukte niet (${e.message}).`);
 	} finally {
 		clearTimeout(klok);
-		stop.abort();
 	}
 }
 

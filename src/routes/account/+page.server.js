@@ -4,6 +4,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { een, alle, doe, transactie } from '#lib/server/db.js';
 import { COOKIE, klopt, hash, wachtwoordProbleem, sessiesVan, stopSessie } from '#lib/server/auth.js';
 import { zetStartschema } from '#lib/server/gebruikers.js';
+import { toestemmingVan } from '#lib/server/toestemming.js';
 import { stravaAan, stravaVan, ontkoppel } from '#lib/server/strava.js';
 
 export const load = ({ locals }) => {
@@ -13,6 +14,7 @@ export const load = ({ locals }) => {
 		titel: 'Account',
 		profiel: { naam: g.naam, email: g.email, rol: g.rol },
 		sessies: sessiesVan(g.id).map((x) => ({ ...x, dit: x.id === g.sessie_id, id: x.id.slice(0, 12) })),
+		toestemming: toestemmingVan(g.id)?.antwoord ?? null,
 		strava: { aan: stravaAan(), gekoppeld: !!s, naam: s?.naam, schrijven: (s?.scope ?? '').includes('activity:write') }
 	};
 };

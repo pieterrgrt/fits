@@ -14,7 +14,7 @@
 		{ href: '/logboek', naam: 'Logboek', icoon: 'logboek' },
 		{ href: '/meer', naam: 'Meer', icoon: 'meer' }
 	];
-	const MEER = ['/meer', '/zondag', '/doelen', '/cardio', '/account', '/beheer', '/uitleg', '/voeding', '/oefeningen', '/gezondheid', '/hardlopen', '/groei', '/fotos', '/ontwerp'];
+	const MEER = ['/meer', '/zondag', '/doelen', '/cardio', '/account', '/beheer', '/uitleg', '/voeding', '/oefeningen', '/gezondheid', '/hardlopen', '/groei', '/fotos', '/ontwerp', '/toestemming', '/privacy', '/impressum'];
 	const actief = (href) => {
 		const p = page.url.pathname;
 		if (href === '/') return p === '/' || p.startsWith('/training');

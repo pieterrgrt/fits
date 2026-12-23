@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { COOKIE, leesSessie } from '#lib/server/auth.js';
+import { magGezondheid, slaatGezondheidOp } from '#lib/server/toestemming.js';
 import { hervat } from '#lib/server/meldingen.js';
 
 // Bij het starten: rusttimers die nog liepen weer inplannen (meldingen op je telefoon).
@@ -7,7 +8,7 @@ export const init = () => hervat();
 
 // Pagina's die je zonder in te loggen mag zien.
 // /api/… regelt zelf de toegang (met een persoonlijke sleutel).
-const OPEN = ['/inloggen', '/registreren', '/ontwerp', '/gezond', '/health', '/api'];
+const OPEN = ['/inloggen', '/registreren', '/privacy', '/impressum', '/ontwerp', '/gezond', '/health', '/api'];
 
 export async function handle({ event, resolve }) {
 	const token = event.cookies.get(COOKIE);
@@ -21,6 +22,11 @@ export async function handle({ event, resolve }) {
 		redirect(303, `/inloggen${naar}`);
 	}
 	if (pad.startsWith('/beheer') && event.locals.gebruiker?.rol !== 'beheerder') redirect(303, '/');
+
+	// Geen toestemming voor gezondheidsgegevens: niets nieuws bewaren, wel uitleggen waarom.
+	if (event.locals.gebruiker && slaatGezondheidOp(event) && !magGezondheid(event.locals.gebruiker.id)) {
+		redirect(303, `/toestemming?nodig&naar=${encodeURIComponent(pad)}`);
+	}
 
 	const antwoord = await resolve(event);
 	antwoord.headers.set('X-Frame-Options', 'DENY');

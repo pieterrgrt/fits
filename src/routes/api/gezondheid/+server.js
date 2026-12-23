@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { doe, een } from '#lib/server/db.js';
 import { gebruikerBijSleutel } from '#lib/server/sleutels.js';
+import { magGezondheid } from '#lib/server/toestemming.js';
 import { leesRegels, nacht } from '#lib/slaap.js';
 import { teVeel, telPoging } from '#lib/server/auth.js';
 
@@ -20,6 +21,8 @@ export const POST = async ({ request, getClientAddress }) => {
 		telPoging(`api|${ip}`);
 		return json({ fout: 'Onbekende sleutel. Maak er een in Fits: Meer → Apple Gezondheid.' }, { status: 401 });
 	}
+
+	if (!magGezondheid(gebruikerId)) return json({ fout: 'Je gaf geen toestemming voor gezondheidsgegevens. Aanpassen kan in Fits onder Account.' }, { status: 403 });
 
 	let body;
 	try {

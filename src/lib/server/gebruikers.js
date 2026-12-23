@@ -1,14 +1,16 @@
 import { een, doe, transactie } from './db.js';
 import { hash } from './auth.js';
+import { legVast } from './toestemming.js';
 import { START_DAGEN, START_DOELEN, DOELEN_START, DOELEN_DEADLINE } from './startschema.js';
 
 export const aantalGebruikers = () => een('SELECT count(*) AS n FROM gebruikers').n;
 
-/** Maakt een account en zet het startschema en de doelen klaar. */
-export async function maakGebruiker({ email, naam, wachtwoord, rol = 'lid' }) {
+/** Maakt een account en zet het startschema en de doelen klaar. `gezondheid`: toestemming voor gezondheidsgegevens. */
+export async function maakGebruiker({ email, naam, wachtwoord, rol = 'lid', gezondheid = false }) {
 	const versleuteld = await hash(wachtwoord);
 	return transactie(() => {
 		const { lastInsertRowid: id } = doe('INSERT INTO gebruikers (email, naam, wachtwoord, rol) VALUES (?, ?, ?, ?)', email, naam, versleuteld, rol);
+		legVast(id, gezondheid ? 'ja' : 'nee');
 		zetStartschema(id);
 		START_DOELEN.forEach((d, n) =>
 			doe(

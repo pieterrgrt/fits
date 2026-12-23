@@ -19,7 +19,7 @@ export const variables = defineEnvVars({
 		schema: (v) => v || undefined
 	},
 	OVERPASS_URL: {
-		description: 'Overpass-server voor het wegennet (OpenStreetMap). Leeg = overpass-api.de, met een mirror als reserve.',
+		description: 'Overpass-server voor het wegennet (OpenStreetMap). Leeg = overpass-api.de.',
 		schema: (v) => v || undefined
 	},
 	STRAVA_CLIENT_SECRET: {
